@@ -7,12 +7,17 @@ import crypto from 'node:crypto';
 // (AVG, same as the contact requests). The customer's own conversation id is never saved: the files and the portal use
 // a separate chat id, so knowing a chat id does not let anyone write as the customer.
 //
+// Memory: only a short summary of every chat stays in memory (for the list and the search). The messages live on disk;
+// only the chats whose customer is still in the chat are kept whole in memory. So 90 days of chats never fill the RAM.
+//
 // What can be searched: the order numbers, e-mail addresses, phone numbers and names the customer typed or filled in,
 // the order Kasper verified, and the text of the conversation.
 
 const ORDER_RE = /(?:\bLD\s?|#)\d{3,7}\b/gi;
 const EMAIL_RE = /[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE_RE = /(?:\+|00)\d[\d\s-]{7,15}\d|\b0\d[\d\s-]{7,11}\d\b/g;
+// A chat id is always 20 hex characters (chatIdFor); anything else never becomes a file name
+const CHAT_ID_RE = /^[a-f0-9]{20}$/;
 
 export function chatIdFor(conversationId) {
     return crypto.createHash('sha256').update(`kasper-chat:${conversationId}`).digest('hex').slice(0, 20);
@@ -36,25 +41,36 @@ export class ChatStore {
     constructor({ dir = './data/chats', keepDays = 90 } = {}) {
         this.dir = dir;
         this.keepDays = keepDays;
-        this.chats = new Map(); // chatId → record
+        this.index = new Map(); // chatId → summary (small), for every saved chat
+        this.open = new Map(); // chatId → whole record, only while the customer is still in the chat
         this.timers = new Map();
         fs.mkdirSync(dir, { recursive: true });
         this.load();
     }
 
+    file(chatId) {
+        return path.join(this.dir, `${chatId}.json`);
+    }
+
+    // One chat from disk, or null (unknown id, missing or broken file)
+    read(chatId) {
+        if (!CHAT_ID_RE.test(String(chatId))) return null;
+        try {
+            return JSON.parse(fs.readFileSync(this.file(chatId), 'utf8'));
+        } catch {
+            return null;
+        }
+    }
+
+    // At the start only the summaries are kept: one file at a time is read and let go again
     load() {
         for (const name of fs.readdirSync(this.dir)) {
             if (!name.endsWith('.json')) continue;
-            try {
-                const record = JSON.parse(fs.readFileSync(path.join(this.dir, name), 'utf8'));
-                if (record?.chatId) {
-                    // after a restart nobody is live any more
-                    if (record.status !== 'closed') record.status = 'closed';
-                    this.chats.set(record.chatId, record);
-                }
-            } catch {
-                // a broken file is skipped
-            }
+            const record = this.read(name.slice(0, -5));
+            if (!record?.chatId) continue;
+            // after a restart nobody is live any more
+            record.status = 'closed';
+            this.index.set(record.chatId, this.summary(record));
         }
         this.prune();
     }
@@ -62,20 +78,21 @@ export class ChatStore {
     prune() {
         const tooOld = Date.now() - this.keepDays * 24 * 60 * 60 * 1000;
         let deleted = 0;
-        for (const [id, record] of this.chats) {
-            if (new Date(record.lastActive).getTime() < tooOld) {
-                this.chats.delete(id);
-                fs.rmSync(path.join(this.dir, `${id}.json`), { force: true });
+        for (const [id, summary] of this.index) {
+            if (new Date(summary.lastActive).getTime() < tooOld) {
+                this.index.delete(id);
+                this.open.delete(id);
+                fs.rmSync(this.file(id), { force: true });
                 deleted += 1;
             }
         }
         if (deleted > 0) console.log(`Deleted ${deleted} saved chat(s) older than ${this.keepDays} days`);
     }
 
-    // The record of a conversation (made on first use)
+    // The record of a conversation that is still going (made on first use)
     record(conversation) {
         if (!conversation.chatId) conversation.chatId = chatIdFor(conversation.id);
-        let record = this.chats.get(conversation.chatId);
+        let record = this.open.get(conversation.chatId);
         if (!record) {
             const now = new Date().toISOString();
             record = {
@@ -92,7 +109,7 @@ export class ChatStore {
                 verifiedOrder: '',
                 messages: [],
             };
-            this.chats.set(record.chatId, record);
+            this.open.set(record.chatId, record);
         }
         return record;
     }
@@ -128,19 +145,29 @@ export class ChatStore {
     }
 
     setStatus(chatId, status, extra = {}) {
-        const record = this.chats.get(chatId);
+        const record = this.get(chatId);
         if (!record) return null;
         Object.assign(record, { status }, extra);
-        this.save(record);
+        if (status === 'closed') {
+            // the customer left: written now, and only the summary stays in memory
+            clearTimeout(this.timers.get(chatId));
+            this.write(record);
+            this.open.delete(chatId);
+        } else {
+            this.save(record);
+        }
         return record;
     }
 
+    // A whole chat: from memory while it is going, otherwise from disk
     get(chatId) {
-        return this.chats.get(String(chatId || '')) || null;
+        const id = String(chatId || '');
+        return this.open.get(id) || (this.index.has(id) ? this.read(id) : null);
     }
 
     // Written shortly after the last change (several messages in a row = one write)
     save(record) {
+        this.index.set(record.chatId, this.summary(record));
         clearTimeout(this.timers.get(record.chatId));
         this.timers.set(
             record.chatId,
@@ -150,7 +177,8 @@ export class ChatStore {
 
     write(record) {
         this.timers.delete(record.chatId);
-        const file = path.join(this.dir, `${record.chatId}.json`);
+        this.index.set(record.chatId, this.summary(record));
+        const file = this.file(record.chatId);
         try {
             fs.writeFileSync(`${file}.tmp`, JSON.stringify(record), { mode: 0o600 });
             fs.renameSync(`${file}.tmp`, file);
@@ -161,7 +189,7 @@ export class ChatStore {
 
     flush() {
         for (const [chatId] of this.timers) {
-            const record = this.chats.get(chatId);
+            const record = this.open.get(chatId);
             if (record) this.write(record);
         }
     }
@@ -187,21 +215,26 @@ export class ChatStore {
     }
 
     // Search: every word must appear in the details or the text (case insensitive). Newest first.
-    search({ q = '', status = '', limit = 100 } = {}) {
+    // The text of a chat is read from disk only when the summary does not match.
+    async search({ q = '', status = '', limit = 100 } = {}) {
         const words = String(q).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+        const matches = (hay) => words.every((w) => hay.includes(w) || hay.includes(w.replace(/^#/, 'ld')));
         const out = [];
-        const all = [...this.chats.values()].sort((a, b) => (a.lastActive < b.lastActive ? 1 : -1));
-        for (const record of all) {
-            if (status === 'live' && !['waiting', 'agent', 'bot'].includes(record.status)) continue;
-            if (status && status !== 'live' && record.status !== status) continue;
+        const all = [...this.index.values()].sort((a, b) => (a.lastActive < b.lastActive ? 1 : -1));
+        for (const summary of all) {
+            if (status === 'live' && !['waiting', 'agent', 'bot'].includes(summary.status)) continue;
+            if (status && status !== 'live' && summary.status !== status) continue;
             if (words.length) {
-                const hay = [
-                    ...record.details.names, ...record.details.emails, ...record.details.orders, ...record.details.phones,
-                    record.verifiedOrder, record.agent, ...record.messages.map((m) => m.text),
+                const short = [
+                    ...summary.details.names, ...summary.details.emails, ...summary.details.orders, ...summary.details.phones,
+                    summary.verifiedOrder, summary.agent, summary.question, summary.last?.text || '',
                 ].join(' \n ').toLowerCase();
-                if (!words.every((w) => hay.includes(w) || hay.includes(w.replace(/^#/, 'ld')))) continue;
+                if (!matches(short)) {
+                    const record = this.open.get(summary.chatId) || (await fs.promises.readFile(this.file(summary.chatId), 'utf8').then(JSON.parse).catch(() => null));
+                    if (!record || !matches(`${short} \n ${record.messages.map((m) => m.text).join(' \n ')}`.toLowerCase())) continue;
+                }
             }
-            out.push(this.summary(record));
+            out.push(summary);
             if (out.length >= Math.min(500, limit)) break;
         }
         return out;

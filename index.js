@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { PORT, CHAT_MODE, claude, ALLOWED_ORIGINS, TRUST_CLOUDFLARE, SHOW_TEST_PAGE, shopify, useFakeShopify, SPLIT_SHIPMENT_MODE, contact, limits, ADMIN_KEY, CHAT_ENABLED, PUBLISH_WIDGET_URL, TUNNEL_INFO_URL, chatStore } from './config.js';
+import { PORT, CHAT_MODE, claude, ALLOWED_ORIGINS, TRUST_CLOUDFLARE, SHOW_TEST_PAGE, shopify, useFakeShopify, SPLIT_SHIPMENT_MODE, contact, limits, ADMIN_KEY, CHAT_ADMIN_KEY, CHAT_ENABLED, PUBLISH_WIDGET_URL, TUNNEL_INFO_URL, chatStore } from './config.js';
 import { createLogBook } from './admin/logBook.js';
 import { createKasperAdmin, translateLine } from './admin/kasperAdmin.js';
 import { adminRoute } from './routes/adminRoute.js';
@@ -122,8 +122,10 @@ if (widgetAddress) {
 }
 
 // Only for the NAS admin panel, inside the NAS (see admin/adminAuth.js). Without ADMIN_KEY these routes do not exist.
+// LD Portaal: chats only, with its own key (the same key as the panel would also give the portal all settings)
+if (CHAT_ADMIN_KEY && CHAT_ADMIN_KEY !== ADMIN_KEY) app.use('/internal/admin/chats', chatAdminRoute({ adminKey: CHAT_ADMIN_KEY, live }));
+else if (CHAT_ADMIN_KEY) console.log('CHAT_ADMIN_KEY is the same as ADMIN_KEY: chats for LD Portaal are switched off. Give it its own value.');
 if (ADMIN_KEY) {
-    app.use('/internal/admin/chats', chatAdminRoute({ adminKey: ADMIN_KEY, live }));
     app.use('/internal/admin', adminRoute({ adminKey: ADMIN_KEY, provider: createKasperAdmin({ stats, useFakeShopify, contact, widgetAddress }), logBook }));
 }
 

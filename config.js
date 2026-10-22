@@ -11,6 +11,8 @@ applySettingsFile(ALLOWED_KEYS);
 
 // The internal admin routes for the NAS admin panel only work with this key (same value in the panel's .env)
 export const ADMIN_KEY = (process.env.ADMIN_KEY || '').trim();
+// LD Portaal's own key for the saved chats and live chat only (routes/chatAdminRoute.js); must differ from ADMIN_KEY
+export const CHAT_ADMIN_KEY = (process.env.CHAT_ADMIN_KEY || '').trim();
 
 // Switched off in the admin panel: the chat button disappears from the shop and the chat API answers "not available"
 export const CHAT_ENABLED = (process.env.CHAT_ENABLED || 'true').trim() !== 'false';

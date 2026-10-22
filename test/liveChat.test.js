@@ -33,15 +33,24 @@ test('saved chats: search, files without the customer id, retention', async () =
     store.flush();
     const file = fs.readFileSync(path.join(dir, `${c.chatId}.json`), 'utf8');
     assert.ok(!file.includes('secret-conversation-id'), 'the customer conversation id is never saved');
-    assert.equal(store.search({ q: 'jan jansen' }).length, 1);
-    assert.equal(store.search({ q: '#1004' }).length, 1);
-    assert.equal(store.search({ q: 'piet' }).length, 0);
-    // after a restart: loaded, closed
+    // a running chat can be found too
+    assert.equal((await store.search({ q: 'jan jansen', status: 'live' })).length, 1);
+    store.add(c, 'bot', 'Uw zending is onderweg met PostNL');
+    store.setStatus(c.chatId, 'closed');
+    assert.equal(store.open.size, 0, 'an ended chat is not kept whole in memory');
+    assert.equal((await store.search({ q: 'jan jansen' })).length, 1);
+    assert.equal((await store.search({ q: '#1004' })).length, 1);
+    assert.equal((await store.search({ q: 'postnl onderweg' })).length, 1, 'text that is only on disk is found too');
+    assert.equal((await store.search({ q: 'piet' })).length, 0);
+    assert.equal(store.get('../../etc/passwd'), null);
+    // after a restart: only summaries in memory, closed
     const again = new ChatStore({ dir, keepDays: 90 });
-    assert.equal(again.search({ q: 'ld1004' })[0].status, 'closed');
+    assert.equal(again.open.size, 0);
+    assert.equal(again.index.get(c.chatId).messages, undefined);
+    assert.equal((await again.search({ q: 'ld1004' }))[0].status, 'closed');
+    assert.equal(again.get(c.chatId).messages.length, 2);
     // older than keepDays: deleted
-    const rec = again.get(c.chatId);
-    rec.lastActive = new Date(Date.now() - 91 * 86400000).toISOString();
+    again.index.get(c.chatId).lastActive = new Date(Date.now() - 91 * 86400000).toISOString();
     again.prune();
     assert.equal(again.get(c.chatId), null);
     assert.ok(!fs.existsSync(path.join(dir, `${c.chatId}.json`)));

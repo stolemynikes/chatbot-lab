@@ -2,7 +2,8 @@ import express from 'express';
 import { adminGuard } from '../admin/adminAuth.js';
 
 // Saved chats and live chat for LD Portaal (Klantenservice → Chatbot). Same protection as the other internal admin
-// routes: only inside the NAS, with ADMIN_KEY, never through the tunnel (see admin/adminAuth.js).
+// routes (only inside the NAS, never through the tunnel, see admin/adminAuth.js), but with its own key CHAT_ADMIN_KEY:
+// the portal can read and answer chats, not change Kasper's settings or switch it off.
 //   GET  /internal/admin/chats?q=&status=&limit=   search (status: live | waiting | agent | bot | closed)
 //   GET  /internal/admin/chats/:chatId             one conversation with all messages
 //   POST /internal/admin/chats/presence {agent}    "I am online" (every ~20 s from the portal); answers what is waiting
@@ -16,16 +17,16 @@ export function chatAdminRoute({ adminKey, live }) {
     const fail = (res, error) => res.status(error.status || 500).json({ message: error.message });
     const agentOf = (req) => String(req.body?.agent || '').trim().slice(0, 60);
 
-    router.get('/', (req, res) => {
+    router.get('/', async (req, res) => {
         res.json({
-            chats: live.store.search({ q: String(req.query.q || '').slice(0, 200), status: String(req.query.status || ''), limit: Number(req.query.limit) || 100 }),
+            chats: await live.store.search({ q: String(req.query.q || '').slice(0, 200), status: String(req.query.status || ''), limit: Number(req.query.limit) || 100 }),
             online: live.agentsOnline(),
         });
     });
 
-    router.post('/presence', (req, res) => {
+    router.post('/presence', async (req, res) => {
         live.heartbeat(agentOf(req));
-        res.json({ online: live.agentsOnline(), waiting: live.store.search({ status: 'waiting', limit: 20 }) });
+        res.json({ online: live.agentsOnline(), waiting: await live.store.search({ status: 'waiting', limit: 20 }) });
     });
 
     router.get('/:chatId', (req, res) => {
