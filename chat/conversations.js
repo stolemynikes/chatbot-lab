@@ -3,8 +3,10 @@ import crypto from 'node:crypto';
 // Conversations are kept in memory only (nothing on disk). They disappear after a period of no activity
 // or when the server restarts. The customer's browser only holds a random conversation id.
 export class Conversations {
-    constructor({ idleMinutes = 120, maxConversations = 10_000 } = {}) {
+    // onExpire: called when a conversation leaves memory (saved chats are then marked as closed)
+    constructor({ idleMinutes = 120, maxConversations = 10_000, onExpire = () => {} } = {}) {
         this.items = new Map();
+        this.onExpire = onExpire;
         this.idleMs = idleMinutes * 60 * 1000;
         this.maxConversations = maxConversations;
         setInterval(() => this.removeOld(), 5 * 60 * 1000).unref();
@@ -16,6 +18,7 @@ export class Conversations {
         // A brake against someone filling the memory with empty conversations
         if (this.items.size >= this.maxConversations) {
             const oldest = this.items.keys().next().value;
+            this.onExpire(this.items.get(oldest));
             this.items.delete(oldest);
         }
         const conversation = {
@@ -48,7 +51,10 @@ export class Conversations {
     removeOld() {
         const now = Date.now();
         for (const [id, conversation] of this.items) {
-            if (now - conversation.lastActive > this.idleMs) this.items.delete(id);
+            if (now - conversation.lastActive > this.idleMs) {
+                this.onExpire(conversation);
+                this.items.delete(id);
+            }
         }
     }
 }

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { PORT, CHAT_MODE, claude, ALLOWED_ORIGINS, TRUST_CLOUDFLARE, SHOW_TEST_PAGE, shopify, useFakeShopify, SPLIT_SHIPMENT_MODE, contact, limits, ADMIN_KEY, CHAT_ENABLED, PUBLISH_WIDGET_URL, TUNNEL_INFO_URL } from './config.js';
+import { PORT, CHAT_MODE, claude, ALLOWED_ORIGINS, TRUST_CLOUDFLARE, SHOW_TEST_PAGE, shopify, useFakeShopify, SPLIT_SHIPMENT_MODE, contact, limits, ADMIN_KEY, CHAT_ENABLED, PUBLISH_WIDGET_URL, TUNNEL_INFO_URL, chatStore } from './config.js';
 import { createLogBook } from './admin/logBook.js';
 import { createKasperAdmin, translateLine } from './admin/kasperAdmin.js';
 import { adminRoute } from './routes/adminRoute.js';
@@ -31,6 +31,9 @@ import { testReply } from './chat/testBrain.js';
 import { createClaudeReply } from './chat/claudeBrain.js';
 import { createContactSender, deleteOldContactRequests } from './email/contactRequest.js';
 import { setTrustCloudflare } from './routes/rateLimit.js';
+import { ChatStore } from './chat/store.js';
+import { LiveDesk } from './chat/live.js';
+import { chatAdminRoute } from './routes/chatAdminRoute.js';
 
 //routes import
 import { createChatRoute } from './routes/chatRoute.js';
@@ -85,10 +88,20 @@ app.use(['/api', '/health'], (req, res, next) => {
 // Switched off in the admin panel: no chat (the widget below is then empty, so the button disappears)
 if (!CHAT_ENABLED) app.use('/api/chat', (req, res) => res.status(503).send({ message: 'Chat switched off' }));
 const sendContact = createContactSender(contact);
+// Saved chats (data/chats, CHAT_RETENTION_DAYS) and live chat with a colleague in LD Portaal
+const live = new LiveDesk({
+    store: new ChatStore({ dir: chatStore.dir, keepDays: chatStore.keepDays }),
+    waitSeconds: chatStore.waitSeconds,
+});
+setInterval(() => live.store.prune(), 24 * 60 * 60 * 1000).unref();
+// Write the last messages before the app stops (Docker stop, restart from the admin panel)
+process.on('exit', () => live.store.flush());
+process.on('SIGTERM', () => process.exit(0));
 app.use(
     '/api/chat',
     createChatRoute({
-        conversations: new Conversations({ idleMinutes: limits.conversationIdleMinutes }),
+        live,
+        conversations: new Conversations({ idleMinutes: limits.conversationIdleMinutes, onExpire: (conversation) => live.expire(conversation) }),
         reply: CHAT_MODE === 'claude' ? createClaudeReply(claude) : testReply,
         settings: { shopify, useFakeShopify, splitMode: SPLIT_SHIPMENT_MODE, limits },
         sendContactRequest: async (request) => {
@@ -110,6 +123,7 @@ if (widgetAddress) {
 
 // Only for the NAS admin panel, inside the NAS (see admin/adminAuth.js). Without ADMIN_KEY these routes do not exist.
 if (ADMIN_KEY) {
+    app.use('/internal/admin/chats', chatAdminRoute({ adminKey: ADMIN_KEY, live }));
     app.use('/internal/admin', adminRoute({ adminKey: ADMIN_KEY, provider: createKasperAdmin({ stats, useFakeShopify, contact, widgetAddress }), logBook }));
 }
 

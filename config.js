@@ -85,6 +85,14 @@ export const TRUST_CLOUDFLARE = env('TRUST_CLOUDFLARE', 'false') === 'true';
 // The test page (/test.html). Switch off when the app can be reached from the internet.
 export const SHOW_TEST_PAGE = env('SHOW_TEST_PAGE', 'true') === 'true';
 
+// Saved chats (for LD Portaal: look up old conversations, take over a live chat). They contain personal data:
+// deleted after CHAT_RETENTION_DAYS (AVG). LIVE_WAIT_SECONDS: how long Kasper waits for a colleague before the contact form.
+export const chatStore = {
+    dir: env('CHAT_SAVE_DIR', './data/chats'),
+    keepDays: Number(env('CHAT_RETENTION_DAYS', '90')),
+    waitSeconds: Number(env('LIVE_WAIT_SECONDS', '120')),
+};
+
 // Limits that keep the chat cheap and hard to abuse
 export const limits = {
     maxMessageLength: 1000,

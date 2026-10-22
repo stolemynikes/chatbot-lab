@@ -11,6 +11,7 @@ import { rateLimit, visitorBrake, visitorKey } from './rateLimit.js';
 //   POST /api/chat/message  { conversationId, text }           -> the bot's answer
 //   POST /api/chat/action   { conversationId, action }         -> partial shipping buttons
 //   POST /api/chat/contact  { conversationId, name, email, message } -> contact form
+//   POST /api/chat/poll     { conversationId, after }          -> messages from a colleague (live chat, see chat/live.js)
 // The subject dropdown of the contact form: its texts, and the subject that fits the question
 // ("cancel" after "I want to cancel my order"; "order" when Kasper knows the order; otherwise "other")
 export function contactSubject(conversation, answer) {
@@ -22,13 +23,13 @@ export function contactSubject(conversation, answer) {
 
 // onStart: called for every new conversation, onAnswer: for every answer of Kasper (both only counted for
 // the NAS admin panel; the answer is looked at for what kind it was, nothing of it is kept)
-export function createChatRoute({ conversations, reply, settings, sendContactRequest, onStart = () => {}, onAnswer = () => {} }) {
+// live: a LiveDesk (chat/live.js) – saves the conversations and lets a colleague take over. Optional.
+export function createChatRoute({ conversations, reply, settings, sendContactRequest, onStart = () => {}, onAnswer = () => {}, live = null }) {
     const router = express.Router();
     const lookupBrake = visitorBrake({ max: 10, minutes: 60, label: 'Order lookups blocked' });
     const contactBrake = visitorBrake({ max: 5, minutes: 60, label: 'Contact requests blocked' });
 
     router.use(express.json({ limit: '10kb' }));
-    router.use(rateLimit({ max: 30, minutes: 1 }));
 
     // Every route except /start needs an existing conversation
     const findConversation = (req, res) => {
@@ -36,12 +37,27 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
         if (!conversation) res.status(404).send({ message: 'Conversation expired, please start a new one' });
         return conversation;
     };
+    const save = (conversation, from, text, extra) => live && live.store.add(conversation, from, text, extra);
+
+    // The widget asks every few seconds while a colleague is (being) asked: its own, more generous brake
+    router.post('/poll', rateLimit({ max: 40, minutes: 1 }), (req, res) => {
+        const conversation = findConversation(req, res);
+        if (!conversation) return;
+        if (!live) return res.send({ status: 'bot', messages: [] });
+        res.send(live.poll(conversation, Number(req.body.after) || 0));
+    });
+
+    router.use(rateLimit({ max: 30, minutes: 1 }));
 
     router.post('/start', (req, res) => {
         const conversation = conversations.start(pickLanguage(req.body?.language), String(req.body?.country || '').toUpperCase());
         onStart();
         const words = t(conversation.language);
         conversation.transcript.push({ from: 'bot', text: words.welcome });
+        if (live) {
+            live.attach(conversation);
+            save(conversation, 'bot', words.welcome);
+        }
         res.send({ conversationId: conversation.id, text: words.welcome, quickReplies: words.topics, contactLabel: words.contactButton });
     });
 
@@ -70,7 +86,14 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
 
         try {
             conversation.transcript.push({ from: 'customer', text });
-            const answer = await reply(conversation, text, deps);
+            save(conversation, 'customer', text);
+            // A colleague has the conversation (or is being asked): Kasper stays quiet, the colleague reads along
+            if (live && ['agent', 'waiting'].includes(live.status(conversation))) {
+                return res.send({ live: { status: live.status(conversation), agent: conversation.live.agent || '' }, language: conversation.language });
+            }
+            let answer = await reply(conversation, text, deps);
+            // The customer asks for a person and someone is online in LD Portaal: ask a colleague instead
+            if (live && answer.contactTopic === 'human') answer = live.requestAgent(conversation) || answer;
             onAnswer(answer);
             // Product cards are written out in the transcript, so the contact e-mail shows what the customer saw
             const cards = [
@@ -79,6 +102,7 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
                 answer.question ? `\n${answer.question}` : '',
             ].join('');
             conversation.transcript.push({ from: 'bot', text: answer.text + cards });
+            if (!answer.live) save(conversation, 'bot', answer.text + cards);
             res.send({ ...answer, ...contactSubject(conversation, answer), language: conversation.language, contactLabel: t(conversation.language).contactButton });
         } catch (error) {
             console.log(`Chat error: ${error.stack || error.message}`);
@@ -93,6 +117,7 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
         conversation.language = pickLanguage(req.body.language);
         const words = t(conversation.language);
         conversation.transcript.push({ from: 'bot', text: words.languageSwitched });
+        save(conversation, 'bot', words.languageSwitched);
         res.send({ text: words.languageSwitched, quickReplies: words.topics, language: conversation.language, contactLabel: words.contactButton });
     });
 
@@ -112,6 +137,8 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
             order.canSplit = false; // one choice per order
             const text = choice === 'now' ? words.splitSavedNow : words.splitSavedWait;
             conversation.transcript.push({ from: 'customer', text: `[${choice === 'now' ? words.splitNow : words.splitWait}]` }, { from: 'bot', text });
+            save(conversation, 'customer', `[${choice === 'now' ? words.splitNow : words.splitWait}]`);
+            save(conversation, 'bot', text);
             res.send(finished({ text }, words));
         } catch (error) {
             console.log(`Saving shipping choice failed: ${error.message}`);
@@ -142,6 +169,10 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
 
         conversation.contactRequests += 1;
         contactBrake.count(visitor);
+        if (live) {
+            live.store.addContact(conversation, { name, email });
+            save(conversation, 'customer', `[Contactformulier] ${subject}\n${name} <${email}>\n${message}`);
+        }
         try {
             await sendContactRequest({ name, email, subject, message, conversation });
             res.send({ text: words.contactThanks });

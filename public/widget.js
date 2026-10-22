@@ -18,6 +18,10 @@
     if (!/^[A-Z]{2}$/.test(country)) country = 'NL';
     var conversationId = null;
     var busy = false;
+    // Live chat with a colleague (see chat/live.js on the server): 'bot' | 'waiting' | 'agent'
+    var liveStatus = 'bot';
+    var liveSeq = 0;
+    var liveTimer = null;
 
     var labels = {
         nl: { title: 'Kasper · Klantenservice', placeholder: 'Typ je vraag...', send: 'Verstuur', name: 'Naam', email: 'E-mailadres', message: 'Je vraag', subject: 'Onderwerp', formIntro: 'Een medewerker van onze klantenservice leest je vraag en antwoordt per e-mail, meestal binnen 24 uur.', open: 'Chat openen', close: 'Sluiten', houseBrand: 'Huismerk', from: 'vanaf', stockIn: 'Op voorraad', stockAvail: 'Leverbaar', stockOut: 'Niet op voorraad', days: 'Levertijd naar {country}: {range} werkdagen', weeks: 'Levertijd naar {country}: {range} weken', offline: 'Kasper is even niet bereikbaar. Je kunt ons bellen op +31 255 700 210 (ma–do 09:00–16:00, vr 09:00–12:00) of mailen naar info@laboratoriumdiscounter.nl – meestal antwoorden we binnen 24 uur.', callUs: '📞 Bel ons', mailUs: '✉️ Mail ons', retry: '↻ Opnieuw proberen', offlinePlaceholder: 'Chat even niet bereikbaar' },
@@ -69,6 +73,9 @@
         '#ldc-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:#f5f6f8;position:relative}' +
         '.ldc-msg{max-width:85%;margin:6px 0;padding:8px 11px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word}' +
         '.ldc-bot{background:#fff;border:1px solid #e3e5e8}' +
+        '.ldc-agent{border-color:#0b3a6e;box-shadow:inset 3px 0 0 #0b3a6e}' +
+        '.ldc-agent-name{display:block;font-size:12px;font-weight:600;color:#0b3a6e;margin-bottom:2px}' +
+        '.ldc-sys{text-align:center;font-size:12px;color:#6b7280;margin:8px 12px}' +
         '.ldc-me{background:#1e4475;color:#fff;margin-left:auto}' +
         '.ldc-msg a{color:inherit;text-decoration:underline}' +
         '.ldc-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}' +
@@ -511,6 +518,7 @@
 
     // Asks the server; the typing dots stay at least a moment, so a fast answer does not "jump" in
     function request(path, body) {
+        if (liveStatus === 'agent' && path === '/message') return post(path, body);
         typing(true);
         return Promise.all([post(path, body), pause(650)])
             .then(function (results) { return results[0]; })
@@ -553,6 +561,12 @@
         if (answer.contactLabel) contactLabel = answer.contactLabel;
         if (answer.contactTopic) contactTopic = answer.contactTopic;
         if (answer.contactSubjects) contactSubjects = answer.contactSubjects;
+        if (answer.live) {
+            if (typeof answer.live.seq === 'number') liveSeq = Math.max(liveSeq, answer.live.seq);
+            setLive(answer.live.status);
+        }
+        if (answer.agentMessage) steps.push(function () { showAgent(answer.agentName, answer.agentMessage); });
+        if (answer.system) steps.push(function () { add(el('div', { class: 'ldc-sys' }, answer.system)); });
         if (answer.text) steps.push(function () { show(answer.text, 'bot'); });
         if (answer.products) steps.push(function () { productCards(answer.products); return pause(250 + answer.products.length * 90); });
         if (answer.order) steps.push(function () { orderCard(answer.order); return pause(350); });
@@ -584,6 +598,46 @@
         return steps.reduce(function (chain, step) {
             return chain.then(step);
         }, Promise.resolve());
+    }
+
+    // A message from a colleague: like Kasper's, with the colleague's name above it
+    function showAgent(name, text) {
+        var bubble = el('div', { class: 'ldc-msg ldc-bot ldc-agent' });
+        bubble.appendChild(el('span', { class: 'ldc-agent-name' }, (name || '') + ' · Laboratoriumdiscounter'));
+        String(text || '')
+            .split(/(https?:\/\/[^\s]+)/g)
+            .forEach(function (part) {
+                if (/^https?:\/\//.test(part)) bubble.appendChild(el('a', { href: part, target: '_blank', rel: 'noopener noreferrer' }, part));
+                else if (part) bubble.appendChild(document.createTextNode(part));
+            });
+        add(bubble);
+    }
+
+    // While a colleague is asked or has the conversation, ask the server every 3 seconds for new messages;
+    // otherwise every 15 seconds while the chat is open (a colleague can also join by himself)
+    function setLive(status) {
+        liveStatus = status === 'waiting' || status === 'agent' ? status : 'bot';
+        clearTimeout(liveTimer);
+        if (!replaying) liveTimer = setTimeout(livePoll, liveStatus === 'bot' ? 15000 : 3000);
+        save();
+    }
+
+    function livePoll() {
+        if (!conversationId) return;
+        if (liveStatus === 'bot' && !box.classList.contains('open')) return setLive('bot');
+        post('/poll', { conversationId: conversationId, after: liveSeq })
+            .then(function (data) {
+                if (data.__status === 404) { liveStatus = 'bot'; return; } // conversation gone: stop asking
+                if (data.__status !== 200) return setLive(liveStatus); // try again later
+                var chain = Promise.resolve();
+                (data.messages || []).forEach(function (m) {
+                    liveSeq = Math.max(liveSeq, m.seq);
+                    var answer = m.from === 'agent' ? { agentName: m.agent, agentMessage: m.text } : { system: m.text, contactOffer: m.contactOffer };
+                    chain = chain.then(function () { return showAnswer(answer); });
+                });
+                return chain.then(function () { setLive(data.status); });
+            })
+            .catch(function () { setLive(liveStatus); });
     }
 
     // A second message in one answer: first the typing dots, then the message
@@ -787,6 +841,8 @@
                 conversationId = answer.conversationId;
                 contactLabel = answer.contactLabel || contactLabel;
                 history = [];
+                liveSeq = 0;
+                setLive('bot');
                 return showAnswer(answer);
             })
             .catch(offline)
@@ -806,6 +862,8 @@
                 if (answer.__status === 404) {
                     return request('/start', { language: language, country: country }).then(function (fresh) {
                         conversationId = fresh.conversationId;
+                        liveSeq = 0;
+                        setLive('bot');
                         save();
                         return request('/message', { conversationId: conversationId, text: text });
                     }).then(showAnswer);
@@ -838,7 +896,7 @@
     function save() {
         if (!conversationId) return;
         try {
-            sessionStorage.setItem(STORE_KEY, JSON.stringify({ id: conversationId, language: language, open: box.classList.contains('open'), history: history }));
+            sessionStorage.setItem(STORE_KEY, JSON.stringify({ id: conversationId, language: language, open: box.classList.contains('open'), history: history, live: liveStatus, liveSeq: liveSeq }));
         } catch (e) {}
     }
 
@@ -861,6 +919,9 @@
             .then(function () {
                 replaying = false;
                 busy = false;
+                // A colleague was (being) asked on the previous page: carry on asking for new messages
+                liveSeq = Number(saved.liveSeq) || 0;
+                setLive(saved.live);
                 // Buttons above the customer's last message were already used or passed by
                 var mine = log.querySelectorAll('.ldc-me');
                 var lastMine = mine[mine.length - 1];

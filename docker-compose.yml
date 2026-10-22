@@ -28,6 +28,8 @@ services:
       SHOW_TEST_PAGE: "false"
       # Settings from the NAS admin panel and the logbook: on the volume below, so they survive a rebuild
       SETTINGS_PATH: /app/data/settings.json
+      # Saved chats for LD Portaal (Klantenservice → Chatbot), on the volume so they survive a rebuild; 90 days (AVG)
+      CHAT_SAVE_DIR: /app/data/chats
     volumes:
       - kasper-data:/app/data
     networks:
