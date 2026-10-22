@@ -4,6 +4,8 @@ FROM node:24-slim
 
 WORKDIR /app
 ENV NODE_ENV=production
+# Less RAM on the NAS: Node cleans up sooner instead of growing (Kasper only passes short texts around)
+ENV NODE_OPTIONS="--max-old-space-size=128 --max-semi-space-size=2"
 
 # Install the packages first, so a rebuild after a code change is fast
 COPY package.json package-lock.json ./
@@ -19,8 +21,9 @@ USER node
 
 EXPOSE 8090
 
-# Container Manager shows the app as "unhealthy" when it stops answering
+# Container Manager shows the app as "unhealthy" when it stops answering.
+# Plain bash instead of a second Node process: asking "are you there?" every minute then costs almost no RAM.
 HEALTHCHECK --interval=1m --timeout=10s --start-period=30s \
-    CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 8090) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+    CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/${PORT:-8090} && printf "GET /health HTTP/1.0\r\n\r\n" >&3 && head -n 1 <&3 | grep -q " 200 "'
 
 CMD ["node", "index.js"]
