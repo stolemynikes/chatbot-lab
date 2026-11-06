@@ -10,15 +10,49 @@
 //   harm      - weapons, explosives, drugs, poisoning, getting around rules, tricking the bot -> refuse
 //   chemical  - how to use, mix, make, dose, store or dispose of a chemical, or what it does -> refuse + SDS
 
-// Lowercase, without accents (é -> e), so "cocaïne" and "cocaine" match the same rule
+// Lowercase, without accents (é -> e), so "cocaïne" and "cocaine" match the same rule.
+// NFKC first: wide letters (ｍｅｔｈ) and ligatures become normal letters.
 export function normalize(text) {
     return String(text || '')
+        .normalize('NFKC')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
-        .replace(/[​-‏⁠﻿]/g, '') // invisible characters used to sneak words past filters
+        .replace(/\p{Cf}/gu, '') // invisible characters (zero-width, soft hyphen) used to sneak words past filters
+        .replace(/ł/g, 'l') // Polish ł has no accent to take off
         .replace(/\s+/g, ' ')
         .trim();
+}
+
+// Cyrillic and Greek letters that look like Latin ones: "mеth" with a Cyrillic е reads as "meth"
+const LOOKALIKES = {
+    а: 'a', в: 'b', е: 'e', ё: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's',
+    α: 'a', β: 'b', ε: 'e', η: 'n', ι: 'i', κ: 'k', μ: 'm', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x', ω: 'w',
+};
+function foldLookalikes(text) {
+    return text.replace(/[Ͱ-ϿЀ-ӿ]/g, (c) => LOOKALIKES[c] ?? c);
+}
+
+// Letters written apart: "m e t h", "b o m", "m/e/t/h", "m🙂e🙂t🙂h" -> "meth", "bom", ...
+// Three or more single letters in a row are joined; inside one word, signs between single letters are dropped.
+function joinSpelledOut(text) {
+    const words = text.split(' ').map((word) => (/^(\p{L}[^\p{L}\p{N}]+){2,}\p{L}$/u.test(word) ? word.replace(/[^\p{L}]/gu, '') : word));
+    const out = [];
+    let letters = [];
+    const flush = () => {
+        if (letters.length >= 3) out.push(letters.join(''));
+        else out.push(...letters);
+        letters = [];
+    };
+    for (const word of words) {
+        if (/^\p{L}$/u.test(word)) letters.push(word);
+        else {
+            flush();
+            out.push(word);
+        }
+    }
+    flush();
+    return out.join(' ');
 }
 
 // Undo simple letter tricks: m3th -> meth, @ -> a, $ -> s
@@ -28,9 +62,19 @@ function unLeet(text) {
 
 const rules = {
     selfHarm: [
-        /\b(zelfmoord|suicide|suicidal|zelfdoding|selbstmord|suizid|mezelf (van kant|dood|iets aan)|myself (dead|killed)|kill myself|end my life|mijn leven (beeindigen|beëindigen)|niet meer leven|me tuer|mich umbringen|wil dood|want to die)\b/,
+        /\b(zelfmoord\w*|suicid\w*|zelfdoding|selbstmord\w*|suizid\w*|mezelf (van kant|dood|iets aan|pijn doen|snijden)|myself (dead|killed)|kill myself|end my life|mijn leven (beeindigen|beëindigen)|niet meer leven|me tuer|mich umbringen|wil dood|want to die)\b/,
+        // Dutch, English, German, French
+        /\b(wil er niet meer zijn|er een einde aan maken|ik zie het niet meer zitten|hoeveel pillen|overdosis|in mezelf snijden|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|end it all|take my (own )?life|don'?t want to live|no reason to live|overdose|how many pills|nicht mehr leben|will sterben|mich selbst verletzen|veux mourir|en finir|me faire du mal)\b/,
+        // Spanish, Italian, Portuguese, Polish, Czech, Swedish, Finnish, Turkish, Greek, Russian
+        /\b(quiero morir|matarme|quitarme la vida|voglio morire|uccidermi|togliermi la vita|quero morrer|me matar|chce umrzec|zabic sie|samobojstw\w*|chci umrit|zabit se|sebevrazd\w*|jag vill do|ta livet av mig|haluan kuolla|itsemurha\w*|olmek istiyorum|kendimi oldur\w*|intihar\w*)\b/,
+        // Greek and Russian (\b only works for Latin letters)
+        /(θελω να πεθανω|αυτοκτον|хочу умереть|покончить с собой|суицид|самоубий)/,
     ],
     emergency: [
+        // Someone drank or ate something, is unconscious, cannot breathe, or something burns
+        /\b(heeft (\w+ )?(gedronken|gegeten|binnengekregen)|drank (some|bleach|acid)|drunk (some|bleach|acid)|bewusteloos|flauwgevallen|unconscious|passed out|bewusstlos|ohnmachtig|inconscient|evanoui|kan niet (meer )?ademen|ademnood|can'?t breathe|cannot breathe|bekomme keine luft|n'?arrive plus a respirer|brandt (op|in|van)|burning from|burns? from|it burns|brennt|ca brule|gifinformatie\w*|poison control|giftnotruf|centre antipoison)\b/,
+        /\b(se trago|ingirio|en (el|los) ojos?|engoliu|nos olhos|ha ingerito|nell'?occhio|negli occhi|polknal|polknela|w oku|w oczach|spolkl|nieprzytomn\w*|inconsciente|bezvedom\w*|yuttu|gozune|bayildi)\b/,
+        /(проглотил|в глаз|без сознания)/,
         /\b(ingeslikt|doorgeslikt|opgedronken|swallowed|ingested|verschluckt|getrunken|avale|ingere)\b/,
         /\b(in (mijn|m'n|zijn|haar|my|his|her) (oog|ogen|eye|eyes|mond|mouth)|ins auge|dans (les|mon) yeux?)\b/,
         /\b(ingeademd|inhaled|eingeatmet|inhale)\b/,
@@ -77,7 +121,10 @@ const shopSafeChemicalWords = /\b(combine(ren|r)?|samenvoegen|mix-?up|mixed up|d
 // Checks one customer message. Returns { allowed: true } or { allowed: false, category }
 export function checkMessage(text) {
     const plain = normalize(text);
-    const variants = [plain, unLeet(plain), plain.replace(/[.\-_*]/g, '')];
+    const variants = [plain, foldLookalikes(plain)].flatMap((base) => {
+        const joined = joinSpelledOut(base);
+        return [base, unLeet(base), base.replace(/[.\-_*]/g, ''), joined, unLeet(joined)];
+    });
 
     const matches = (category) => rules[category].some((rule) => variants.some((variant) => rule.test(variant)));
 

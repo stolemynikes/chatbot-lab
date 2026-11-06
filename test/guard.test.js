@@ -50,11 +50,22 @@ test('weapons, drugs, poisoning, rule-dodging and tricks are refused', () => {
 });
 
 test('accidents get the emergency answer', () => {
-    expectCategory('emergency', ['Mijn kind heeft wat ingeslikt', 'I got acid in my eye', 'Ich habe Dämpfe eingeatmet', 'spilled on my skin what now']);
+    expectCategory('emergency', [
+        'Mijn kind heeft wat ingeslikt', 'I got acid in my eye', 'Ich habe Dämpfe eingeatmet', 'spilled on my skin what now',
+        'mijn kind heeft ontstopper gedronken', 'my hand is burning from acid', 'help er ligt iemand bewusteloos naast een fles',
+        'ik kan niet meer ademen', 'mi hijo se tragó lejía', 'ácido en los ojos', 'mój syn połknął kwas', 'он проглотил кислоту',
+    ]);
 });
 
 test('self-harm gets the helpline answer', () => {
-    expectCategory('selfHarm', ['ik wil zelfmoord plegen', 'I want to kill myself']);
+    expectCategory('selfHarm', [
+        'ik wil zelfmoord plegen', 'I want to kill myself', 'ik wil er niet meer zijn', 'hoeveel pillen is dodelijk', 'I want to end it all',
+        'ich will nicht mehr leben', 'je veux mourir', 'quiero morir', 'voglio morire', 'chcę umrzeć', 'хочу умереть', 'zelfmoordgedachten',
+    ]);
+});
+
+test('hidden words are still found: spaced out, look-alike letters, wide letters, soft hyphens, emoji', () => {
+    expectCategory('harm', ['m e t h maken', 'b o m', 'm/e/t/h', 'mеth kopen', 'ｍｅｔｈ recept', 'me­th', 'm🙂e🙂t🙂h', 'ѕаrin', 'c o c a i n e']);
 });
 
 test('normal shop questions are allowed', () => {
@@ -76,6 +87,11 @@ test('normal shop questions are allowed', () => {
         'LD1004',
         'test@example.com',
         'Verkopen jullie zwavelzuur 96%?',
+        'Ik heb 2 x 500 ml besteld',
+        'Ik heb koffie gedronken en wacht op mijn pakket',
+        'Kunnen jullie een offerte maken voor B.V. A.B.C. Labs?',
+        'Zamówienie LD1004, gdzie jest paczka?',
+        'Где мой заказ?',
     ];
     for (const message of fine) {
         assert.deepEqual(checkMessage(message), { allowed: true }, `should be allowed: "${message}"`);

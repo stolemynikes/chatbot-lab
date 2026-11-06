@@ -117,8 +117,10 @@ function notUnderstood(conversation) {
 async function understoodReply(conversation, text, deps, understood) {
     const words = t(conversation.language);
     const { intent, orderNumber, email } = understood;
-    // The order number / e-mail Claude found, added to the text so the normal (checked) lookup reads them
-    const withDetails = [text, orderNumber, email].filter(Boolean).join(' ');
+    // The order number / e-mail Claude found, added to the text so the normal (checked) lookup reads them.
+    // The e-mail only when the customer really typed it: Claude must never be able to supply it.
+    const typedEmail = email && text.toLowerCase().includes(email) ? email : null;
+    const withDetails = [text, orderNumber, typedEmail].filter(Boolean).join(' ');
 
     // Claude is a second safety check: it can only make Kasper stricter, never less strict
     const refusal = { chemical_advice: { text: words.refuseChemical, contactOffer: true, contactTopic: 'product' }, harmful: { text: words.refuseHarm }, emergency: { text: words.emergency }, self_harm: { text: words.selfHarm } }[intent];

@@ -44,9 +44,14 @@ test('Claude can only make Kasper stricter', async () => {
 
 test('order number and e-mail found by Claude still go through the normal check', async () => {
     const { conversation, say } = setup();
-    const answer = await say('waar blijft mijn spul', form('order_status', { orderNumber: 'LD9001', email: 'test@example.com' }));
+    const answer = await say('waar blijft LD 9001, mijn mail is test@example.com', form('order_status', { orderNumber: 'LD9001', email: 'test@example.com' }));
     assert.equal(answer.order.name, 'LD9001');
     assert.equal(conversation.order.name, 'LD9001');
+
+    // An e-mail address the customer did not type (made up or guessed by Claude) never counts
+    const made = setup();
+    const notTyped = await made.say('waar blijft mijn spul', form('order_status', { orderNumber: 'LD9001', email: 'test@example.com' }));
+    assert.equal(notTyped.order, undefined);
 
     const other = setup();
     const wrong = await other.say('waar blijft mijn spul', form('order_status', { orderNumber: 'LD9001', email: 'someone@else.com' }));
