@@ -199,6 +199,7 @@ function startOrderLookup(conversation, text, deps) {
 function faqReply(entry, language) {
     return {
         text: faqAnswer(entry, language),
+        question: entry.more ? entry.more[language] || entry.more.en : undefined,
         contactOffer: entry.offerContact || undefined,
         contactTopic: entry.offerContact ? entry.id : undefined,
         openContactForm: entry.openContactForm || undefined,
@@ -220,8 +221,8 @@ async function faqOrOffer(conversation, entry, deps) {
 
     const language = entry.offerIntro[conversation.language] ? conversation.language : 'en';
     const date = new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date(offer.endsAt));
-    const more = offer.moreUrl ? `${entry.offerMore[language]} ${offer.moreUrl}\n\n` : '';
-    return finished({ ...answer, text: entry.offerIntro[language](offer.maxPercent, date), products: offer.products, question: more + answer.text }, words);
+    const more = offer.moreUrl ? `\n\n${entry.offerMore[language]} ${offer.moreUrl}` : '';
+    return finished({ ...answer, text: entry.offerIntro[language](offer.maxPercent, date) + more, products: offer.products }, words);
 }
 
 // Adds "Can I help you with anything else?" + the topics and a "No, thanks" button to a finished answer

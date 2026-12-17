@@ -76,8 +76,10 @@ test('the contact form subject says what it is about, with the order number when
 test('a question about a discount code gets the volume discount answer (owner: fine as it is)', async () => {
     const { say } = setup();
     const answer = await say('Hebben jullie een kortingscode?');
-    assert.match(answer.question, /staffelkorting/); // under the cards of the monthly offer
-    assert.doesNotMatch(answer.text + answer.question, /geen kortingscodes/);
+    assert.match(answer.text, /staffelkorting/i);
+    assert.match(answer.question, /nieuwsbrief[\s\S]*offerte/); // a separate message under the cards
+    assert.doesNotMatch(answer.text, /nieuwsbrief|offerte/);
+    assert.doesNotMatch(answer.text, /geen kortingscodes/);
 });
 
 for (const question of ['Zijn er kortingen?', 'Welke producten zijn in de aanbieding?']) {

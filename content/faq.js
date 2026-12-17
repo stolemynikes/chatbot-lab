@@ -96,16 +96,21 @@ export const faq = [
     {
         id: 'discount',
         keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'promotion', /\b(acties|sale|any sales|deals|angebote|im angebot|sonderangebote?|offres)\b/],
-        // Shown above the product cards when a monthly offer is running (see discountAnswer in chat/testBrain.js);
-        // the answer below then comes under the cards
+        // Shown instead of `answer` when a monthly offer is running: the product cards come under it
+        // (see faqOrOffer in chat/testBrain.js)
         offerIntro: {
-            nl: (percent, date) => `Ja, we hebben een maandactie: tot en met ${date} krijg je tot ${percent}% korting op geselecteerde producten. De korting wordt automatisch verrekend en geldt niet bovenop de staffelkorting: je krijgt altijd de hoogste van de twee.`,
-            en: (percent, date) => `Yes, we have a monthly offer: until ${date} you get up to ${percent}% off selected products. The discount is applied automatically and does not add up with the volume discount: you always get the higher of the two.`,
+            nl: (percent, date) => `Ja, we hebben een maandactie: tot en met ${date} krijg je tot ${percent}% korting op geselecteerde producten. De korting wordt automatisch verrekend.\n\nOp producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt niet op bij de maandactie: je krijgt de hoogste van de twee.`,
+            en: (percent, date) => `Yes, we have a monthly offer: until ${date} you get up to ${percent}% off selected products. The discount is applied automatically.\n\nProducts with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This does not add up with the monthly offer: you get the higher of the two.`,
+        },
+        // A second, separate message after the answer (and after the product cards)
+        more: {
+            nl: 'Nieuw bij ons? Meld je op de homepage aan voor de nieuwsbrief en ontvang een code voor 5% korting op je eerste bestelling vanaf € 50.\n\nVoor grote hoeveelheden kun je ook een offerte vragen: stuur ons een bericht.',
+            en: 'New here? Sign up for the newsletter on our homepage and receive a code for 5% off your first order from € 50.\n\nFor large quantities you can also ask for a quote: send us a message.',
         },
         offerMore: { nl: 'Bekijk alle actieproducten:', en: 'See all products on offer:' },
         answer: {
-            nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.\n\nNieuw bij ons? Meld je op de homepage aan voor de nieuwsbrief en ontvang een code voor 5% korting op je eerste bestelling vanaf € 50.\n\nVoor grote hoeveelheden kun je ook een offerte vragen: stuur ons een bericht.',
-            en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.\n\nNew here? Sign up for the newsletter on our homepage and receive a code for 5% off your first order from € 50.\n\nFor large quantities you can also ask for a quote: send us a message.',
+            nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.',
+            en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.',
         },
         offerContact: true,
     },
