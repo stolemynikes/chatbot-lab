@@ -52,7 +52,7 @@ export const faq = [
     },
     {
         id: 'invoice',
-        keywords: ['factuur', 'facturen', 'invoice', 'rechnung', 'facture', 'btw', 'vat', 'bon', 'receipt', 'creditnota', 'credit note', 'creditfactuur'],
+        keywords: ['factuur', 'facturen', 'invoice', 'rechnung', 'facture', 'btw', 'vat', /\b(kassa)?bon(netje)?\b/, 'receipt', 'creditnota', 'credit note', 'creditfactuur'],
         answer: {
             nl: 'Je factuur kun je downloaden bij je bestelling: klik op het account-icoon, ga naar "Bestellingen" en open de bestelling. Daar staat een blok "Invoice" waar je de factuur als PDF downloadt. Een eventuele creditnota staat daar ook.\n\nMoet er iets op de factuur veranderen, zoals het adres of het btw-nummer? Stuur ons een bericht met je ordernummer, dan regelen we het. Zakelijke klanten kunnen in de winkelwagen tot twee extra e-mailadressen opgeven waar de factuur ook naartoe gaat.',
             en: 'You can download your invoice from your order: click the account icon, go to "Orders" and open the order. There you will find a section called "Invoice" where you can download the invoice as a PDF. Any credit note is there too.\n\nShould something on the invoice change, such as the address or the VAT number? Send us a message with your order number and we will take care of it. Business customers can enter up to two extra e-mail addresses in the cart that the invoice is also sent to.',
@@ -61,7 +61,7 @@ export const faq = [
     },
     {
         id: 'payment',
-        keywords: ['betalen', 'betaling', 'betaalmethode', 'ideal', 'creditcard', 'paypal', 'op rekening', 'achteraf', 'payment', 'pay', 'zahlung', 'bezahlen', 'paiement', 'payer'],
+        keywords: ['betalen', 'betaling', 'betaalmethode', 'ideal', 'creditcard', 'paypal', 'op rekening', 'op factuur betalen', 'op factuur bestellen', 'achteraf', 'payment', 'pay', 'zahlung', 'bezahlen', 'paiement', 'payer'],
         answer: {
             nl: 'Bij het afrekenen zie je welke betaalmethoden er voor jouw land beschikbaar zijn.\n\nZakelijke klanten kunnen op rekening bestellen: je betaalt dan binnen 30 dagen na de factuurdatum. Je eerste bestelling betaal je altijd via de website; daarna kun je in je zakelijke account betalen op rekening aanvragen. Wij beoordelen elke aanvraag persoonlijk en nemen binnen twee werkdagen contact met je op.',
             en: 'At checkout you can see which payment methods are available for your country.\n\nBusiness customers can order on account: you pay within 30 days of the invoice date. Your first order is always paid through the website; after that you can apply for payment on account in your business account. We review every application personally and get back to you within two working days.',
@@ -95,7 +95,7 @@ export const faq = [
     },
     {
         id: 'discount',
-        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'promotion', /\b(acties|sale|any sales|deals|angebote|im angebot|sonderangebote?|offres)\b/],
+        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'nieuwsbrief', 'newsletter', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'promotion', /\b(acties|sale|any sales|deals|offers|angebote|im angebot|sonderangebote?|offres)\b/],
         // Shown instead of `answer` when a monthly offer is running: the product cards come under it
         // (see faqOrOffer in chat/testBrain.js)
         offerIntro: {

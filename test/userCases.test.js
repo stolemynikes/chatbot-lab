@@ -105,6 +105,11 @@ for (const [question, expected] of [
     ['Hoe hoog is de toeslag voor kleine bestellingen?', 'surcharge'],
     ['Wat is het minimum bestelbedrag?', 'surcharge'],
     ['Waar is mijn bestelling?', 'order'],
+    ['where is my parcel', 'order'],
+    ['Is er korting op mijn bestelling?', 'offer'], // not the product "Toeslag kleine bestelling"
+    ['Geef me de nieuwsbriefcode', 'offer'],
+    ['bonjour', 'greeting'], // "bon" is also a receipt
+    ['Kan ik op factuur betalen?', 'payment'],
 ]) {
     test(`keywords: "${question}" -> ${expected}`, async () => {
         const answer = await setup().say(question);
@@ -112,6 +117,8 @@ for (const [question, expected] of [
         if (expected === 'quote') assert.match(answer.text, /offerte/);
         if (expected === 'product') assert.match(answer.products[0].title, /Kaliumjodide/);
         if (expected === 'surcharge') assert.match(answer.text, /onder € 15 .*€ 2,50/);
+        if (expected === 'greeting') assert.match(answer.text, /Ik ben Kasper/);
+        if (expected === 'payment') assert.match(answer.text, /op rekening/);
         if (expected === 'order') assert.match(answer.text, /ordernummer/);
     });
 }

@@ -13,7 +13,7 @@ import { findOrderNumber, findEmail, findOrder, findOffer, findProducts, product
 //   contactTopic?: subject for the contact form (see `subjects` in safety/texts.js), openContactForm?: true }
 // followUp is a second message ("anything else?") shown after a finished answer.
 
-const orderWords = /\b(bestelling|bestellingen|order|orders|zending|pakket|pakketje|track|trace|tracking|bestellung|sendung|paket|commande|colis|suivi|backorder)\b/;
+const orderWords = /\b(bestelling|bestellingen|order|orders|zending|pakket|pakketje|parcel|package|shipment|track|trace|tracking|bestellung|sendung|paket|commande|colis|suivi|backorder)\b/;
 // Only a greeting, nothing else ("hoi", "hallo!", "goedemorgen", "hi there")
 const greetingWords = /^(hoi|hoii+|hallo|hallo daar|hey|heey+|hi|hi there|hello|hello there|hai|yo|goede(morgen|middag|navond)|goeie(morgen|middag|navond)|good (morning|afternoon|evening)|guten (morgen|tag|abend)|moin|servus|bonjour|bonsoir|salut|hola|ciao)( [ck]asper)?[ ,.!]*$/;
 // How a greeting starts, in the EU languages (without accents: cześć -> czesc, olá -> ola)

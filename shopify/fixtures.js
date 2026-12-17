@@ -92,6 +92,7 @@ export const fakeProducts = [
     product('Trechter Micro', 'trechter-micro', 'Carl Roth', 'fast', [size('TR-1', 0)]),
     product('Pipettips ROTILABO 10 µl', 'pipettips-10', 'Carl Roth', 'fast', [size('PT-10', 40)]),
     product('Kaliumjodide 99,5+%', 'kaliumjodide-99-5', 'Diverse merken', 'normal', [size('KI-995', 3)]),
+    product('Toeslag kleine bestelling', 'toeslag-kleine-bestelling', 'Laboratoriumdiscounter', 'stock', [size('TOESLAG', 0)], { tags: ['lab-fee'] }),
     // Own brand by tag (not by vendor): must still come first
     product('Kaliumjodide zeer zuiver', 'kaliumjodide-zz', 'Diverse merken', 'stock', [size('KI-ZZ', 0)], { tags: ['Huismerk'] }),
 ];

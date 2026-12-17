@@ -272,6 +272,9 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
         }
     }
 
+    // The small order surcharge is a product in Shopify, but nothing a customer can look for
+    products = products.filter((product) => !(product.tags || []).includes('lab-fee'));
+
     // Placeholder copies (tag "particulier-kopie" / metafield custom.copy_of) let visitors who are not logged in
     // see a product they cannot order. Kasper shows the real product instead; a copy only when nothing else is left
     const originals = products.filter((product) => !isPlaceholderCopy(product));
