@@ -24,10 +24,10 @@
     var liveTimer = null;
 
     var labels = {
-        nl: { title: 'Kasper · Klantenservice', placeholder: 'Typ je vraag...', send: 'Verstuur', name: 'Naam', email: 'E-mailadres', message: 'Je vraag', subject: 'Onderwerp', formIntro: 'Een medewerker van onze klantenservice leest je vraag en antwoordt per e-mail, meestal binnen 24 uur.', open: 'Chat openen', close: 'Sluiten', houseBrand: 'Huismerk', from: 'vanaf', stockIn: 'Op voorraad', stockAvail: 'Leverbaar', stockOut: 'Niet op voorraad', days: 'Levertijd naar {country}: {range} werkdagen', weeks: 'Levertijd naar {country}: {range} weken', offline: 'Kasper is even niet bereikbaar. Je kunt ons bellen op +31 255 700 210 (ma–do 09:00–16:00, vr 09:00–12:00) of mailen naar info@laboratoriumdiscounter.nl – meestal antwoorden we binnen 24 uur.', callUs: '📞 Bel ons', mailUs: '✉️ Mail ons', retry: '↻ Opnieuw proberen', offlinePlaceholder: 'Chat even niet bereikbaar' },
-        en: { title: 'Kasper · Customer service', placeholder: 'Type your question...', send: 'Send', name: 'Name', email: 'E-mail address', message: 'Your question', subject: 'Subject', formIntro: 'Someone from our customer service team will read your question and reply by e-mail, usually within 24 hours.', open: 'Open chat', close: 'Close', houseBrand: 'House brand', from: 'from', stockIn: 'In stock', stockAvail: 'Available', stockOut: 'Out of stock', days: 'Delivery to {country}: {range} working days', weeks: 'Delivery to {country}: {range} weeks', offline: 'Kasper is not available right now. You can call us on +31 255 700 210 (Mon–Thu 09:00–16:00, Fri 09:00–12:00) or e-mail info@laboratoriumdiscounter.nl – we usually reply within 24 hours.', callUs: '📞 Call us', mailUs: '✉️ E-mail us', retry: '↻ Try again', offlinePlaceholder: 'Chat not available right now' },
-        de: { title: 'Kasper · Kundenservice', placeholder: 'Ihre Frage...', send: 'Senden', name: 'Name', email: 'E-Mail-Adresse', message: 'Ihre Frage', subject: 'Betreff', formIntro: 'Ein Mitarbeiter unseres Kundenservice liest Ihre Frage und antwortet per E-Mail, meist innerhalb von 24 Stunden.', open: 'Chat öffnen', close: 'Schließen', houseBrand: 'Eigenmarke', from: 'ab', stockIn: 'Auf Lager', stockAvail: 'Lieferbar', stockOut: 'Nicht auf Lager', days: 'Lieferzeit nach {country}: {range} Werktage', weeks: 'Lieferzeit nach {country}: {range} Wochen', offline: 'Kasper ist gerade nicht erreichbar. Sie erreichen uns telefonisch unter +31 255 700 210 (Mo–Do 09:00–16:00, Fr 09:00–12:00, auf Niederländisch oder Englisch) oder per E-Mail an info@laboratoriumdiscounter.nl – meist antworten wir innerhalb von 24 Stunden.', callUs: '📞 Anrufen', mailUs: '✉️ E-Mail', retry: '↻ Erneut versuchen', offlinePlaceholder: 'Chat gerade nicht erreichbar' },
-        fr: { title: 'Kasper · Service client', placeholder: 'Votre question...', send: 'Envoyer', name: 'Nom', email: 'Adresse e-mail', message: 'Votre question', subject: 'Objet', formIntro: 'Un conseiller de notre service client lira votre question et vous répondra par e-mail, généralement sous 24 heures.', open: 'Ouvrir le chat', close: 'Fermer', houseBrand: 'Marque maison', from: 'à partir de', stockIn: 'En stock', stockAvail: 'Disponible', stockOut: 'Rupture de stock', days: 'Livraison vers {country} : {range} jours ouvrés', weeks: 'Livraison vers {country} : {range} semaines', offline: "Kasper n'est pas disponible pour le moment. Vous pouvez nous appeler au +31 255 700 210 (lun–jeu 09h00–16h00, ven 09h00–12h00, en néerlandais ou en anglais) ou écrire à info@laboratoriumdiscounter.nl – nous répondons généralement sous 24 heures.", callUs: '📞 Appeler', mailUs: '✉️ E-mail', retry: '↻ Réessayer', offlinePlaceholder: 'Chat indisponible pour le moment' },
+        nl: { title: 'Kasper · Klantenservice', placeholder: 'Typ je vraag...', send: 'Verstuur', name: 'Naam', email: 'E-mailadres', message: 'Je vraag', subject: 'Onderwerp', formIntro: 'Een medewerker van onze klantenservice leest je vraag en antwoordt per e-mail, meestal binnen 24 uur.', open: 'Chat openen', close: 'Sluiten', houseBrand: 'Huismerk', from: 'vanaf', vatIncl: 'incl. btw', vatExcl: 'excl. btw', stockIn: 'Op voorraad', stockAvail: 'Leverbaar', stockOut: 'Niet op voorraad', days: 'Levertijd naar {country}: {range} werkdagen', weeks: 'Levertijd naar {country}: {range} weken', offline: 'Kasper is even niet bereikbaar. Je kunt ons bellen op +31 255 700 210 (ma–do 09:00–16:00, vr 09:00–12:00) of mailen naar info@laboratoriumdiscounter.nl – meestal antwoorden we binnen 24 uur.', callUs: '📞 Bel ons', mailUs: '✉️ Mail ons', retry: '↻ Opnieuw proberen', offlinePlaceholder: 'Chat even niet bereikbaar' },
+        en: { title: 'Kasper · Customer service', placeholder: 'Type your question...', send: 'Send', name: 'Name', email: 'E-mail address', message: 'Your question', subject: 'Subject', formIntro: 'Someone from our customer service team will read your question and reply by e-mail, usually within 24 hours.', open: 'Open chat', close: 'Close', houseBrand: 'House brand', from: 'from', vatIncl: 'incl. VAT', vatExcl: 'excl. VAT', stockIn: 'In stock', stockAvail: 'Available', stockOut: 'Out of stock', days: 'Delivery to {country}: {range} working days', weeks: 'Delivery to {country}: {range} weeks', offline: 'Kasper is not available right now. You can call us on +31 255 700 210 (Mon–Thu 09:00–16:00, Fri 09:00–12:00) or e-mail info@laboratoriumdiscounter.nl – we usually reply within 24 hours.', callUs: '📞 Call us', mailUs: '✉️ E-mail us', retry: '↻ Try again', offlinePlaceholder: 'Chat not available right now' },
+        de: { title: 'Kasper · Kundenservice', placeholder: 'Ihre Frage...', send: 'Senden', name: 'Name', email: 'E-Mail-Adresse', message: 'Ihre Frage', subject: 'Betreff', formIntro: 'Ein Mitarbeiter unseres Kundenservice liest Ihre Frage und antwortet per E-Mail, meist innerhalb von 24 Stunden.', open: 'Chat öffnen', close: 'Schließen', houseBrand: 'Eigenmarke', from: 'ab', vatIncl: 'inkl. MwSt.', vatExcl: 'zzgl. MwSt.', stockIn: 'Auf Lager', stockAvail: 'Lieferbar', stockOut: 'Nicht auf Lager', days: 'Lieferzeit nach {country}: {range} Werktage', weeks: 'Lieferzeit nach {country}: {range} Wochen', offline: 'Kasper ist gerade nicht erreichbar. Sie erreichen uns telefonisch unter +31 255 700 210 (Mo–Do 09:00–16:00, Fr 09:00–12:00, auf Niederländisch oder Englisch) oder per E-Mail an info@laboratoriumdiscounter.nl – meist antworten wir innerhalb von 24 Stunden.', callUs: '📞 Anrufen', mailUs: '✉️ E-Mail', retry: '↻ Erneut versuchen', offlinePlaceholder: 'Chat gerade nicht erreichbar' },
+        fr: { title: 'Kasper · Service client', placeholder: 'Votre question...', send: 'Envoyer', name: 'Nom', email: 'Adresse e-mail', message: 'Votre question', subject: 'Objet', formIntro: 'Un conseiller de notre service client lira votre question et vous répondra par e-mail, généralement sous 24 heures.', open: 'Ouvrir le chat', close: 'Fermer', houseBrand: 'Marque maison', from: 'à partir de', vatIncl: 'TTC', vatExcl: 'HT', stockIn: 'En stock', stockAvail: 'Disponible', stockOut: 'Rupture de stock', days: 'Livraison vers {country} : {range} jours ouvrés', weeks: 'Livraison vers {country} : {range} semaines', offline: "Kasper n'est pas disponible pour le moment. Vous pouvez nous appeler au +31 255 700 210 (lun–jeu 09h00–16h00, ven 09h00–12h00, en néerlandais ou en anglais) ou écrire à info@laboratoriumdiscounter.nl – nous répondons généralement sous 24 heures.", callUs: '📞 Appeler', mailUs: '✉️ E-mail', retry: '↻ Réessayer', offlinePlaceholder: 'Chat indisponible pour le moment' },
     };
     // Texts on the order card
     var orderLabels = {
@@ -104,6 +104,7 @@
         '.ldc-price{font-size:13px;font-weight:700;color:#1e4475;white-space:nowrap}' +
         '.ldc-price small{font-weight:400;color:#6b7280;margin-right:3px}' +
         '.ldc-price s{font-weight:400;color:#6b7280;margin-right:4px}' +
+        '.ldc-price .ldc-vat{display:block;margin:0;font-size:11px;text-align:right}' +
         '.ldc-off{align-self:flex-start;background:#c2410c;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}' +
         '.ldc-house{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#1e4475;color:#fff;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px}' +
         '.ldc-house-logo{width:11px;height:14px;flex:none}' +
@@ -683,9 +684,9 @@
             meta.appendChild(stock ? el('span', { class: 'ldc-badge' + stock[0] }, stock[1]) : el('span'));
             if (product.price) {
                 var price = el('span', { class: 'ldc-price' });
-                if (product.priceFrom) price.appendChild(el('small', {}, L.from));
-                if (product.discount) price.appendChild(el('s', {}, formatPrice(product.price)));
-                price.appendChild(document.createTextNode(formatPrice(product.discount ? product.discount.price : product.price)));
+                var paint = function () { paintPrice(price, product); };
+                paint();
+                pricePainters.push(paint);
                 meta.appendChild(price);
             }
             body.appendChild(meta);
@@ -697,6 +698,29 @@
         });
         add(list);
     }
+
+    // Prices incl. or excl. VAT, like the visitor chose at the top of the website. Shopify's prices are excl. VAT;
+    // the theme (snippets/lab-vat-engine.liquid) knows the choice and the VAT rate of the visitor's country.
+    // Without the theme (test page) the price stays as it is, without a note.
+    var pricePainters = [];
+
+    function paintPrice(node, product) {
+        var vat = window.labVat;
+        var incl = vat && vat.mode() === 'incl';
+        var show = function (price) {
+            return formatPrice(incl ? { amount: Math.round(price.amount * vat.rate * 100) / 100, currency: price.currency } : price);
+        };
+        node.textContent = '';
+        if (product.priceFrom) node.appendChild(el('small', {}, L.from));
+        if (product.discount) node.appendChild(el('s', {}, show(product.price)));
+        node.appendChild(document.createTextNode(show(product.discount ? product.discount.price : product.price)));
+        if (vat) node.appendChild(el('small', { class: 'ldc-vat' }, incl ? L.vatIncl : L.vatExcl));
+    }
+
+    // The visitor uses the switch: the theme changes a class on <html>, the cards already on screen follow
+    new MutationObserver(function () {
+        pricePainters.forEach(function (paint) { paint(); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // The own-brand logo (same as on the website), drawn in the text colour
     function houseLogo() {

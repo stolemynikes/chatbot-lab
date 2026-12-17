@@ -141,6 +141,8 @@ Do these in order. **Nothing goes live without the owner's explicit OK.**
   from the shop metafield `custom.delivery_rules` and update by themselves (within 10 minutes).
 - The **monthly offer** comes from the metafields the discount app writes (`kortingen.actie`, `kortingen.actie_producten`
   on the shop, `kortingen.korting` on products). Kasper only reads them; no offer running = only the volume discount answer.
+- **Prices incl./excl. VAT** on the product cards follow the switch at the top of the website (`window.labVat` from the
+  theme's `snippets/lab-vat-engine.liquid`). When that snippet changes, check `paintPrice` in `public/widget.js`.
 - The stock and delivery texts in `public/widget.js` are copied from the theme's `locales/*.json` (`lab.stock`).
 
 ---
