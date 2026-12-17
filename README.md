@@ -137,7 +137,7 @@ Do these in order. **Nothing goes live without the owner's explicit OK.**
 ### Keep in mind
 
 - `shopify/delivery.js` is a **copy of the theme's delivery logic** (`snippets/lab-delivery-calc.liquid`,
-  `blocks/house-badge.liquid`). When that logic changes in the theme, change this file too. The times themselves come
+  `snippets/lab-stock-pill.liquid`). When that logic changes in the theme, change this file too. The times themselves come
   from the shop metafield `custom.delivery_rules` and update by themselves (within 10 minutes).
 - The **monthly offer** comes from the metafields the discount app writes (`kortingen.actie`, `kortingen.actie_producten`
   on the shop, `kortingen.korting` on products). Kasper only reads them; no offer running = only the volume discount answer.

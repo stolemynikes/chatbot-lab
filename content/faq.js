@@ -7,16 +7,26 @@
 // Returns: the return policy on laboratoriumdiscounter.nl. Invoices: the "Invoice" block on the order page in the customer account.
 // Languages without their own text use English.
 // `offerContact` shows the "ask our team" button; `openContactForm` opens the form right away.
-// `keywords` are matched in test mode (lowercase, without accents). A message about an order
+// `keywords` are matched in test mode (lowercase, without accents); a regex where a plain word would match too much
+// ("acties" is also in "reacties"). A message about an order
 // ("where is my order") is handled separately, see chat/testBrain.js.
 
 export const faq = [
     {
         id: 'shipping',
-        keywords: ['verzend', 'verzenden', 'verzending', 'levertijd', 'bezorg', 'shipping', 'delivery', 'deliver', 'versand', 'lieferzeit', 'livraison', 'expedition', 'postnl', 'gls', 'dhl', 'buitenland', 'abroad', 'toeslag', 'surcharge'],
+        keywords: ['verzend', 'verzenden', 'verzending', 'levertijd', 'bezorg', 'shipping', 'delivery', 'deliver', 'versand', 'lieferzeit', 'livraison', 'expedition', 'postnl', 'gls', 'dhl', 'buitenland', 'abroad'],
         answer: {
-            nl: 'Op elke productpagina zie je de levertijd naar jouw land; vraag het mij ook gerust voor een product. Op voorraad is dat naar Nederland en België meestal 1–2 werkdagen, naar Duitsland, Frankrijk, Oostenrijk, Denemarken, Polen en Luxemburg 2–3 werkdagen en naar de meeste andere EU-landen 3–4 werkdagen (Finland, Ierland, Bulgarije en Griekenland iets langer). Producten die wij bij een leverancier bestellen en gevaarlijke stoffen die onder ADR worden verzonden, hebben een paar dagen langer nodig.\n\nDe verzendkosten zie je in de winkelwagen voordat je betaalt. Voor sommige gevaarlijke stoffen gelden ADR-verzendkosten; die vervangen dan de normale verzendkosten voor de hele bestelling. Voor bestellingen onder € 30 rekenen wij een toeslag van € 5.',
-            en: 'Every product page shows the delivery time to your country, and you can also ask me about a product. For items in stock it is usually 1–2 working days to the Netherlands and Belgium, 2–3 working days to Germany, France, Austria, Denmark, Poland and Luxembourg, and 3–4 working days to most other EU countries (a little longer to Finland, Ireland, Bulgaria and Greece). Products we order from a supplier and hazardous goods shipped under ADR take a few days longer.\n\nYou can see the shipping costs in the cart before you pay. Some hazardous substances have ADR shipping costs; these then replace the normal shipping costs for the whole order. Orders under € 30 carry a surcharge of € 5.',
+            nl: 'Op elke productpagina zie je de levertijd naar jouw land; vraag het mij ook gerust voor een product. Op voorraad is dat naar Nederland en België meestal 1–2 werkdagen, naar Duitsland, Frankrijk, Oostenrijk, Denemarken, Polen en Luxemburg 2–3 werkdagen en naar de meeste andere EU-landen 3–4 werkdagen (Finland, Ierland, Bulgarije en Griekenland iets langer). Producten die wij bij een leverancier bestellen en gevaarlijke stoffen die onder ADR worden verzonden, hebben een paar dagen langer nodig.\n\nDe verzendkosten zie je in de winkelwagen voordat je betaalt. Voor sommige gevaarlijke stoffen gelden ADR-verzendkosten; die vervangen dan de normale verzendkosten voor de hele bestelling. Voor bestellingen onder € 15 rekenen wij een toeslag van € 2,50 (bedragen excl. btw).',
+            en: 'Every product page shows the delivery time to your country, and you can also ask me about a product. For items in stock it is usually 1–2 working days to the Netherlands and Belgium, 2–3 working days to Germany, France, Austria, Denmark, Poland and Luxembourg, and 3–4 working days to most other EU countries (a little longer to Finland, Ireland, Bulgaria and Greece). Products we order from a supplier and hazardous goods shipped under ADR take a few days longer.\n\nYou can see the shipping costs in the cart before you pay. Some hazardous substances have ADR shipping costs; these then replace the normal shipping costs for the whole order. Orders under € 15 carry a surcharge of € 2.50 (amounts excl. VAT).',
+        },
+    },
+    {
+        id: 'surcharge',
+        // Source: theme snippets/lab-small-order-fee.liquid and the product "toeslag-kleine-bestelling" (2026-12-17)
+        keywords: ['toeslag', 'surcharge', 'zuschlag', 'minimum order', 'minimale bestel', 'minimum bestel', 'mindestbestell'],
+        answer: {
+            nl: 'Voor bestellingen onder € 15 rekenen wij een toeslag van € 2,50 (bedragen excl. btw). In de winkelwagen zie je hoeveel je nog kunt bestellen om de toeslag te vermijden.',
+            en: 'Orders under € 15 carry a surcharge of € 2.50 (amounts excl. VAT). The cart shows how much more you can order to avoid the surcharge.',
         },
     },
     {
@@ -76,7 +86,7 @@ export const faq = [
     },
     {
         id: 'business',
-        keywords: ['zakelijk', 'bedrijf', 'b2b', 'offerte', 'quote', 'grote hoeveelheid', 'bulk', 'business', 'company', 'firma', 'angebot', 'devis', 'entreprise', 'particulier', 'consument', 'private', 'afnemersverklaring', 'precursor'],
+        keywords: ['zakelijk', 'bedrijf', 'b2b', 'offerte', 'quote', 'grote hoeveelheid', 'bulk', 'business', 'company', 'firma', /(?<!im )\bangebot\b/, 'devis', 'entreprise', 'particulier', 'consument', 'private', 'afnemersverklaring', 'precursor'],
         answer: {
             nl: 'Bedrijven en instellingen kunnen een zakelijk account aanmaken. Sommige artikelen leveren wij alleen aan zakelijke klanten, zoals bepaalde precursoren voor explosieven (Verordening (EU) 2019/1148); voor sommige drugsprecursoren is vóór levering een afnemersverklaring nodig. Op de productpagina staat dan een melding.\n\nZakelijke klanten kunnen na hun eerste bestelling op rekening bestellen (betalen binnen 30 dagen). Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting; dat telt op over alle producten met staffelkorting in je winkelwagen. Veel artikelen tegelijk bestellen kan met Snelbestellen: artikelnummers invullen, een lijst plakken of een Excel-bestand uploaden.\n\nVoor een offerte of grote hoeveelheden: stuur ons een bericht.',
             en: 'Companies and institutions can create a business account. Some items are supplied to business customers only, such as certain explosives precursors (Regulation (EU) 2019/1148); some drug precursors require a customer declaration before delivery. The product page then shows a notice.\n\nBusiness customers can order on account after their first order (payment within 30 days). Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces, counted across all volume-discount products in your cart. To order many items at once, use Quick order: enter article numbers, paste a list or upload an Excel file.\n\nFor a quote or large quantities: send us a message.',
@@ -85,7 +95,7 @@ export const faq = [
     },
     {
         id: 'discount',
-        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'sonderangebot', 'promotion'],
+        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'promotion', /\b(acties|sale|any sales|deals|angebote|im angebot|sonderangebote?|offres)\b/],
         // Shown above the product cards when a monthly offer is running (see discountAnswer in chat/testBrain.js);
         // the answer below then comes under the cards
         offerIntro: {
@@ -94,8 +104,8 @@ export const faq = [
         },
         offerMore: { nl: 'Bekijk alle actieproducten:', en: 'See all products on offer:' },
         answer: {
-            nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.\n\nVoor grote hoeveelheden kun je ook een offerte vragen: stuur ons een bericht.',
-            en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.\n\nFor large quantities you can also ask for a quote: send us a message.',
+            nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.\n\nNieuw bij ons? Meld je op de homepage aan voor de nieuwsbrief en ontvang een code voor 5% korting op je eerste bestelling vanaf € 50.\n\nVoor grote hoeveelheden kun je ook een offerte vragen: stuur ons een bericht.',
+            en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.\n\nNew here? Sign up for the newsletter on our homepage and receive a code for 5% off your first order from € 50.\n\nFor large quantities you can also ask for a quote: send us a message.',
         },
         offerContact: true,
     },

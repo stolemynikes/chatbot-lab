@@ -92,6 +92,28 @@ for (const question of ['Zijn er kortingen?', 'Welke producten zijn in de aanbie
     }
 }
 
+// Keywords only (Claude not available)
+for (const [question, expected] of [
+    ['hebben jullie nog leuke acties deze maand', 'offer'],
+    ['Do you have any sales right now?', 'offer'],
+    ['Gibt es gerade Angebote?', 'offer'],
+    ['Krijg ik korting op mijn eerste bestelling?', 'offer'],
+    ['Kann ich ein Angebot bekommen?', 'quote'],
+    ['Is er korting op kaliumjodide?', 'product'],
+    ['Hoe hoog is de toeslag voor kleine bestellingen?', 'surcharge'],
+    ['Wat is het minimum bestelbedrag?', 'surcharge'],
+    ['Waar is mijn bestelling?', 'order'],
+]) {
+    test(`keywords: "${question}" -> ${expected}`, async () => {
+        const answer = await setup().say(question);
+        if (expected === 'offer') { assert.match(answer.text, /maandactie/); assert.match(answer.question, /nieuwsbrief/); }
+        if (expected === 'quote') assert.match(answer.text, /offerte/);
+        if (expected === 'product') assert.match(answer.products[0].title, /Kaliumjodide/);
+        if (expected === 'surcharge') assert.match(answer.text, /onder € 15 .*€ 2,50/);
+        if (expected === 'order') assert.match(answer.text, /ordernummer/);
+    });
+}
+
 test('a product on offer also shows its discount in a normal product search, other products do not', async () => {
     assert.equal((await setup().say('kaliumchloride')).products[0].discount.percent, 15);
     assert.equal((await setup().say('ethanol')).products[0].discount, null);

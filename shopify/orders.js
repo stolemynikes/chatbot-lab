@@ -330,7 +330,7 @@ async function productCards(settings, products, { useFake, country, offer }) {
     return products.map((product) => ({
         title: product.title,
         houseBrand: isHouseBrand(settings, product),
-        stock: productStock(product), // in / avail / out / null
+        stock: productStock(product, bulkStock), // in / prod / avail / out / null
         inStock: productStock(product) === 'in',
         delivery: productDelivery(rules, product, country, bulkStock), // { unit, lo, hi } or null
         image: shopifyImage(product.featuredMedia?.preview?.image?.url),

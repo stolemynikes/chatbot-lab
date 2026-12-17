@@ -97,7 +97,7 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
             onAnswer(answer);
             // Product cards are written out in the transcript, so the contact e-mail shows what the customer saw
             const cards = [
-                ...(answer.products || []).map((product) => `\n• ${product.title} (${{ in: 'op voorraad', avail: 'leverbaar', out: 'niet op voorraad' }[product.stock] ?? 'niet te koop'})`),
+                ...(answer.products || []).map((product) => `\n• ${product.title} (${{ in: 'op voorraad', prod: 'in productie', avail: 'leverbaar', out: 'niet op voorraad' }[product.stock] ?? 'niet te koop'})`),
                 ...(answer.order?.items || []).map((item) => `\n• ${item.quantity}× ${item.title}${item.variant ? ` (${item.variant})` : ''} [${item.state}]`),
                 answer.question ? `\n${answer.question}` : '',
             ].join('');

@@ -21,6 +21,9 @@ const greetingStart = /^(hoi|hallo|hey|hi|hello|hai|yo|goede|goeie|good|guten|mo
 const goodbyeWords = /^(nee|neen|no|nein|non)?[ ,.!]*(dank je( wel)?|dankjewel|bedankt|thanks|thank you|danke( schon)?|merci( beaucoup)?|dat was (het|alles)|that'?s (it|all)|das wars?|c'?est tout)?[ ,.!]*$/;
 const stockWords = /\b(op voorraad|voorraad|leverbaar|beschikbaar|in stock|available|availability|auf lager|lieferbar|verfugbar|en stock|disponible)\b/;
 
+// "korting op X", "discount on X", "Rabatt auf X", "remise sur X"
+const discountOn = /\b(?:korting|aanbieding|discount|rabatt|remise)\b.*?\b(?:op|on|auf|sur)\s+([^?!]+)/;
+
 export async function testReply(conversation, text, deps, understood = null) {
     const words = t(conversation.language);
 
@@ -55,11 +58,19 @@ export async function testReply(conversation, text, deps, understood = null) {
 
     // 4. A new question.
     // "Mijn bestelling annuleren / retourneren / de factuur van mijn bestelling" is about cancelling, returns or the
-    // invoice, not about where the order is: those topics go first.
+    // invoice, not about where the order is: those topics go first. Same for discounts and the small order surcharge.
     const topicFirst = bestFaq(plain);
-    if (topicFirst && ['cancel', 'returns', 'invoice'].includes(topicFirst.id)) {
+    if (topicFirst?.id === 'discount') {
+        // "Is er korting op kaliumchloride?": show that product; its card has the offer price
+        const product = plain.match(discountOn)?.[1];
+        if (product) {
+            const answer = await productAnswer(conversation, product, deps, null, { titleOnly: true });
+            if (answer.products) return answer;
+        }
+    }
+    if (topicFirst && ['cancel', 'returns', 'invoice', 'discount', 'surcharge'].includes(topicFirst.id)) {
         conversation.misunderstood = 0;
-        return finished(faqReply(topicFirst, conversation.language), words);
+        return faqOrOffer(conversation, topicFirst, deps);
     }
     if (orderWords.test(plain) || (findOrderNumber(text) && findEmail(text))) return startOrderLookup(conversation, text, deps);
 
@@ -228,7 +239,7 @@ function bestFaq(plain) {
     let best = null;
     let bestHits = 0;
     for (const entry of faq) {
-        const hits = entry.keywords.filter((keyword) => plain.includes(keyword)).length;
+        const hits = entry.keywords.filter((keyword) => (keyword instanceof RegExp ? keyword.test(plain) : plain.includes(keyword))).length;
         if (hits > bestHits) {
             best = entry;
             bestHits = hits;

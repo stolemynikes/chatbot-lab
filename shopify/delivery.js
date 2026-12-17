@@ -2,7 +2,7 @@ import { adminGraphql } from './shopifyClient.js';
 
 // Stock label and delivery time, exactly like the website.
 // This is a copy of the theme's own logic (theme files snippets/lab-delivery-calc.liquid and
-// blocks/house-badge.liquid, 2026-10-08). When the theme changes, change this file too.
+// snippets/lab-stock-pill.liquid, 2026-10-21). When the theme changes, change this file too.
 //
 // The times come from the shop metafield custom.delivery_rules (zones per country, days per zone,
 // extra days/weeks per supplier group). It is read from Shopify and kept for 10 minutes.
@@ -22,11 +22,12 @@ export async function getDeliveryRules(settings) {
     return value;
 }
 
-// Supplier group of a product: metafield custom.delivery_group, otherwise from the vendor
-function deliveryGroup(product) {
+// Speed group of a product: metafield custom.delivery_group (stock / fast / normal / slow).
+// Empty or unknown: stock for the house brand, normal for everything else
+function deliveryGroup(rules, product) {
     const group = product.deliveryGroup?.value;
-    if (group) return group;
-    return { Laboratoriumdiscounter: 'stock', 'Carl Roth': 'roth', TCI: 'tci' }[product.vendor] ?? 'other';
+    if (group && rules?.groups?.[group]) return group;
+    return product.vendor === 'Laboratoriumdiscounter' ? 'stock' : 'normal';
 }
 
 function jsonList(value) {
@@ -76,13 +77,18 @@ export async function fetchBulkStock(settings, handles) {
     return stock;
 }
 
+// Is there stock (or an unlimited supply) of the bulk this product is filled from?
+function bulkInStock(product, bulkStock = {}) {
+    return jsonList(product.refillFrom?.value).some((source) => source.u || (bulkStock[source.h]?.[source.s] ?? 0) > 0);
+}
+
 // Delivery time for one size (variant), for one piece. Same as lab-delivery-calc.liquid with need = 1.
 // Returns { tone, label, unit, lo, hi } or null (= the website shows nothing).
 //   tone: ok / few / none     label: many / few / refill / deliverable / none     unit: days / weeks
 export function variantDelivery(rules, product, variant, country, bulkStock = {}) {
     if (!rules || !variant.availableForSale) return null;
 
-    const group = deliveryGroup(product);
+    const group = deliveryGroup(rules, product);
     const tracked = Boolean(variant.inventoryItem?.tracked);
     const qty = variant.inventoryQuantity ?? 0;
     if (group === 'stock' && !tracked) return null;
@@ -110,19 +116,14 @@ export function variantDelivery(rules, product, variant, country, bulkStock = {}
         // Own brand at 0: filled from a bulk product in stock -> in-stock days + refill days;
         // the bulk size itself at 0 -> its outside supplier's lead time; otherwise out of stock
         const bulkSkus = skuList(product.bulkSkus?.value);
-        let bulkFree = false;
-        if (!bulkSkus.includes(variant.sku)) {
-            for (const source of jsonList(product.refillFrom?.value)) {
-                if (source.u || (bulkStock[source.h]?.[source.s] ?? 0) > 0) bulkFree = true;
-            }
-        }
-        if (bulkFree) {
+        if (!bulkSkus.includes(variant.sku) && bulkInStock(product, bulkStock)) {
             label = 'refill';
             lo += rules.refill_days ?? 0;
             hi += rules.refill_days ?? 0;
         } else if (bulkSkus.includes(variant.sku) && product.bulkGroup?.value) {
             const bulkGroup = rules.groups?.[product.bulkGroup.value] || {};
-            label = 'deliverable';
+            label = 'none'; // the house brand never says "Leverbaar" (2026-10-21)
+            tone = 'none';
             if (bulkGroup.days_plus) {
                 lo += bulkGroup.days_plus;
                 hi += bulkGroup.days_plus;
@@ -151,19 +152,20 @@ export function variantDelivery(rules, product, variant, country, bulkStock = {}
     return { tone, label, unit, lo, hi };
 }
 
-// The stock pill on the product card. Same as house-badge.liquid:
+// The stock pill on the product card. Same as lab-stock-pill.liquid:
 //   in    = a tracked size has stock                         "Op voorraad" (green)
-//   avail = own brand filled from bulk, or outside supplier  "Leverbaar" (blue)
+//   prod  = own brand, filled from a bulk that has stock     "In productie" (green)
 //   out   = own brand, nothing in stock                      "Niet op voorraad" (orange)
+//   avail = outside supplier                                 "Leverbaar" (blue)
 //   null  = no pill (product not for sale)
-export function productStock(product) {
+export function productStock(product, bulkStock = {}) {
     if (!variants(product).some((variant) => variant.availableForSale)) return null;
-    const group = product.deliveryGroup?.value || (product.vendor === 'Laboratoriumdiscounter' ? 'stock' : 'other');
+    const group = product.deliveryGroup?.value || (product.vendor === 'Laboratoriumdiscounter' ? 'stock' : 'normal');
     const tracked = variants(product).filter((variant) => variant.inventoryItem?.tracked);
     if (tracked.some((variant) => variant.availableForSale && (variant.inventoryQuantity ?? 0) > 0)) return 'in';
     if (group !== 'stock') return 'avail';
     if (tracked.length === 0) return null;
-    return jsonList(product.refillFrom?.value).length > 0 || product.bulkGroup?.value ? 'avail' : 'out';
+    return bulkInStock(product, bulkStock) ? 'prod' : 'out';
 }
 
 // Delivery time of the size the product page shows first: the first size that is for sale

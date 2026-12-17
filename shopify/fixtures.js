@@ -89,9 +89,9 @@ export const fakeProducts = [
         offerPercent: { value: '15' },
         priceRangeV2: { minVariantPrice: { amount: '9.99', currencyCode: 'EUR' } },
     }),
-    product('Trechter Micro', 'trechter-micro', 'Carl Roth', 'roth', [size('TR-1', 0)]),
-    product('Pipettips ROTILABO 10 µl', 'pipettips-10', 'Carl Roth', 'roth', [size('PT-10', 40)]),
-    product('Kaliumjodide 99,5+%', 'kaliumjodide-99-5', 'Diverse merken', 'other', [size('KI-995', 3)]),
+    product('Trechter Micro', 'trechter-micro', 'Carl Roth', 'fast', [size('TR-1', 0)]),
+    product('Pipettips ROTILABO 10 µl', 'pipettips-10', 'Carl Roth', 'fast', [size('PT-10', 40)]),
+    product('Kaliumjodide 99,5+%', 'kaliumjodide-99-5', 'Diverse merken', 'normal', [size('KI-995', 3)]),
     // Own brand by tag (not by vendor): must still come first
     product('Kaliumjodide zeer zuiver', 'kaliumjodide-zz', 'Diverse merken', 'stock', [size('KI-ZZ', 0)], { tags: ['Huismerk'] }),
 ];
@@ -99,7 +99,7 @@ export const fakeProducts = [
 // The shop metafield kortingen.actie: a monthly offer that is always running
 export const fakeOffer = { value: JSON.stringify({ month: '2099-12', endsAt: '2099-12-31T22:59:59.000Z', maxPercent: 15, count: 1, show: true }) };
 
-// Copy of the shop metafield custom.delivery_rules (2026-10-13)
+// Copy of the shop metafield custom.delivery_rules (2026-12-17)
 export const fakeDeliveryRules = {
     zone: { NL: 'z1', BE: 'z1', DE: 'z2', DK: 'z2', AT: 'z2', FR: 'z2', PL: 'z2', LU: 'z2', ES: 'z3', IT: 'z3', PT: 'z3', SE: 'z3', CZ: 'z3', RO: 'z3', HU: 'z3', SK: 'z3', SI: 'z3', LT: 'z3', LV: 'z3', EE: 'z3', HR: 'z3', FI: 'z4', IE: 'z5', BG: 'z6', GR: 'z7' },
     default_zone: 'z3',
@@ -107,9 +107,8 @@ export const fakeDeliveryRules = {
     far: ['IE', 'FI', 'BG', 'GR'],
     groups: {
         stock: { oos_weeks: [1, 2], oos_weeks_far: [2, 3] },
-        roth: { days_plus: 3 },
-        tci: { weeks: [1, 2], weeks_far: [2, 3] },
-        other: { weeks: [1, 2], weeks_far: [2, 3] },
+        fast: { days_plus: 3 },
+        normal: { weeks: [1, 2], weeks_far: [2, 3] },
         slow: { weeks: [2, 4], weeks_far: [2, 4] },
     },
     few: 4,
