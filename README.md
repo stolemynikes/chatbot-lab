@@ -110,7 +110,7 @@ Do these in order. **Nothing goes live without the owner's explicit OK.**
 
 ### Open points for the handoff (found 2026-12-17)
 
-- [ ] **New Claude API key on the NAS.** The current key is not valid (log of `casper`: "Claude: the API key is not valid"),
+- [ ] **HIGH PRIORITY – New Claude API key on the NAS.** The current key is not valid (log of `casper`: "Claude: the API key is not valid"),
       so Kasper only works with keywords: product names in other languages and questions in free wording are often not understood.
       Make a key on platform.claude.com (check the credit under Billing), fill it in at NAS panel → Kasper → Instellingen →
       Voor de beheerder, restart Kasper. Check: ask "Do you sell potassium chloride?", it must show kaliumchloride.
