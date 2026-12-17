@@ -85,7 +85,14 @@ export const faq = [
     },
     {
         id: 'discount',
-        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper'],
+        keywords: ['staffel', 'korting', 'discount', 'rabatt', 'remise', 'mengenkorting', 'volume', 'goedkoper', 'cheaper', 'aanbieding', 'maandactie', 'in de actie', 'welke acties', 'special offer', 'monthly offer', 'on sale', 'sonderangebot', 'promotion'],
+        // Shown above the product cards when a monthly offer is running (see discountAnswer in chat/testBrain.js);
+        // the answer below then comes under the cards
+        offerIntro: {
+            nl: (percent, date) => `Ja, we hebben een maandactie: tot en met ${date} krijg je tot ${percent}% korting op geselecteerde producten. De korting wordt automatisch verrekend en geldt niet bovenop de staffelkorting: je krijgt altijd de hoogste van de twee.`,
+            en: (percent, date) => `Yes, we have a monthly offer: until ${date} you get up to ${percent}% off selected products. The discount is applied automatically and does not add up with the volume discount: you always get the higher of the two.`,
+        },
+        offerMore: { nl: 'Bekijk alle actieproducten:', en: 'See all products on offer:' },
         answer: {
             nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.\n\nVoor grote hoeveelheden kun je ook een offerte vragen: stuur ons een bericht.',
             en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.\n\nFor large quantities you can also ask for a quote: send us a message.',

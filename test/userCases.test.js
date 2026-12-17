@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { Conversations } from '../chat/conversations.js';
 import { testReply } from '../chat/testBrain.js';
 import { contactSubject } from '../routes/chatRoute.js';
+import { activeOffer } from '../shopify/orders.js';
 
 // The owner's user cases (2026-10-15). Every case runs twice: with keywords only (test mode, or when Claude is
 // down) and with the form Claude fills in (claude mode, without calling Claude).
@@ -75,6 +76,31 @@ test('the contact form subject says what it is about, with the order number when
 test('a question about a discount code gets the volume discount answer (owner: fine as it is)', async () => {
     const { say } = setup();
     const answer = await say('Hebben jullie een kortingscode?');
-    assert.match(answer.text, /staffelkorting/);
-    assert.doesNotMatch(answer.text, /geen kortingscodes/);
+    assert.match(answer.question, /staffelkorting/); // under the cards of the monthly offer
+    assert.doesNotMatch(answer.text + answer.question, /geen kortingscodes/);
+});
+
+for (const question of ['Zijn er kortingen?', 'Welke producten zijn in de aanbieding?']) {
+    for (const understood of [undefined, form('faq', { faqTopic: 'discount' })]) {
+        test(`${understood ? 'claude form' : 'keywords'}: ${question} shows the products of the monthly offer`, async () => {
+            const answer = await setup().say(question, understood);
+            assert.match(answer.text, /31 december .*15% korting/);
+            assert.deepEqual(answer.products.map((p) => p.title), ['Kaliumchloride 99,5+%']);
+            // 15% of 9.99 = 1.4985, rounded down to 1.49 like the website
+            assert.deepEqual(answer.products[0].discount, { percent: 15, price: { amount: '8.50', currency: 'EUR' } });
+        });
+    }
+}
+
+test('a product on offer also shows its discount in a normal product search, other products do not', async () => {
+    assert.equal((await setup().say('kaliumchloride')).products[0].discount.percent, 15);
+    assert.equal((await setup().say('ethanol')).products[0].discount, null);
+});
+
+test('an offer that has ended, is missing or is broken does not count', () => {
+    const offer = { value: JSON.stringify({ endsAt: '2026-11-30T22:59:59.000Z' }) };
+    assert.ok(activeOffer(offer, new Date('2026-11-30T22:00:00Z')));
+    assert.equal(activeOffer(offer, new Date('2026-12-01T00:00:00Z')), null);
+    assert.equal(activeOffer(null), null);
+    assert.equal(activeOffer({ value: '{oops' }), null);
 });

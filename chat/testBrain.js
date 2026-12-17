@@ -1,7 +1,7 @@
 import { checkMessage, normalize } from '../safety/guard.js';
 import { t } from '../safety/texts.js';
 import { faq, faqAnswer } from '../content/faq.js';
-import { findOrderNumber, findEmail, findOrder, findProducts, productWords } from '../shopify/orders.js';
+import { findOrderNumber, findEmail, findOrder, findOffer, findProducts, productWords } from '../shopify/orders.js';
 
 // Kasper's answers. Always the fixed texts and cards, never text written by AI.
 // How the question is understood:
@@ -85,7 +85,7 @@ export async function testReply(conversation, text, deps, understood = null) {
     const entry = bestFaq(plain);
     if (entry) {
         conversation.misunderstood = 0;
-        return finished(faqReply(entry, conversation.language), words);
+        return faqOrOffer(conversation, entry, deps);
     }
 
     // 5. Only a product name ("Kaliumchloride", "ethanol 96%"): show that product
@@ -155,7 +155,7 @@ async function understoodReply(conversation, text, deps, understood) {
             const entry = faq.find((item) => item.id === understood.faqTopic);
             if (!entry) return null;
             conversation.misunderstood = 0;
-            return finished(faqReply(entry, conversation.language), words);
+            return faqOrOffer(conversation, entry, deps);
         }
         case 'greeting':
             // Claude sometimes calls an unknown word a greeting. Only a short message that starts with
@@ -192,6 +192,25 @@ function faqReply(entry, language) {
         contactTopic: entry.offerContact ? entry.id : undefined,
         openContactForm: entry.openContactForm || undefined,
     };
+}
+
+// A question about discounts also shows the products of the monthly offer, when there is one
+async function faqOrOffer(conversation, entry, deps) {
+    const words = t(conversation.language);
+    const answer = faqReply(entry, conversation.language);
+    if (entry.id !== 'discount') return finished(answer, words);
+    let offer = null;
+    try {
+        offer = await findOffer(deps.shopify, { useFake: deps.useFakeShopify, country: conversation.country });
+    } catch (error) {
+        console.log(`Monthly offer not available: ${error.message}`); // the volume discount answer still works
+    }
+    if (!offer) return finished(answer, words);
+
+    const language = entry.offerIntro[conversation.language] ? conversation.language : 'en';
+    const date = new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date(offer.endsAt));
+    const more = offer.moreUrl ? `${entry.offerMore[language]} ${offer.moreUrl}\n\n` : '';
+    return finished({ ...answer, text: entry.offerIntro[language](offer.maxPercent, date), products: offer.products, question: more + answer.text }, words);
 }
 
 // Adds "Can I help you with anything else?" + the topics and a "No, thanks" button to a finished answer

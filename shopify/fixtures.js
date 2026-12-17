@@ -85,13 +85,19 @@ const product = (title, handle, vendor, group, sizes, extra = {}) => ({
 
 export const fakeProducts = [
     product('Ethanol 99,8+% Gedenatureerd', 'ethanol-99-8', 'Laboratoriumdiscounter', 'stock', [size('ETH-500', 12, { adr: true })]),
-    product('Kaliumchloride 99,5+%', 'kaliumchloride-99-5', 'Laboratoriumdiscounter', 'stock', [size('KCL-1', 7)]),
+    product('Kaliumchloride 99,5+%', 'kaliumchloride-99-5', 'Laboratoriumdiscounter', 'stock', [size('KCL-1', 7)], {
+        offerPercent: { value: '15' },
+        priceRangeV2: { minVariantPrice: { amount: '9.99', currencyCode: 'EUR' } },
+    }),
     product('Trechter Micro', 'trechter-micro', 'Carl Roth', 'roth', [size('TR-1', 0)]),
     product('Pipettips ROTILABO 10 µl', 'pipettips-10', 'Carl Roth', 'roth', [size('PT-10', 40)]),
     product('Kaliumjodide 99,5+%', 'kaliumjodide-99-5', 'Diverse merken', 'other', [size('KI-995', 3)]),
     // Own brand by tag (not by vendor): must still come first
     product('Kaliumjodide zeer zuiver', 'kaliumjodide-zz', 'Diverse merken', 'stock', [size('KI-ZZ', 0)], { tags: ['Huismerk'] }),
 ];
+
+// The shop metafield kortingen.actie: a monthly offer that is always running
+export const fakeOffer = { value: JSON.stringify({ month: '2099-12', endsAt: '2099-12-31T22:59:59.000Z', maxPercent: 15, count: 1, show: true }) };
 
 // Copy of the shop metafield custom.delivery_rules (2026-10-13)
 export const fakeDeliveryRules = {

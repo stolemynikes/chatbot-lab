@@ -1,5 +1,5 @@
 import { adminGraphql } from './shopifyClient.js';
-import { fakeOrders, fakeProducts, fakeDeliveryRules } from './fixtures.js';
+import { fakeOrders, fakeProducts, fakeDeliveryRules, fakeOffer } from './fixtures.js';
 import { getDeliveryRules, bulkHandlesNeeded, fetchBulkStock, productStock, productDelivery } from './delivery.js';
 
 // Order numbers look like LD1004 (letters + digits). Customers may also type "#LD1004", "ld 1004" or just "1004".
@@ -123,11 +123,9 @@ function safeUrl(url) {
     return /^https?:\/\//i.test(url || '') ? url : null;
 }
 
-const PRODUCT_QUERY = `
-    query FindProducts($query: String!) {
-        products(first: 10, query: $query) {
-            nodes {
+const PRODUCT_FIELDS = `
                 title handle status vendor tags
+                offerPercent: metafield(namespace: "kortingen", key: "korting") { value }
                 deliveryGroup: metafield(namespace: "custom", key: "delivery_group") { value }
                 refillFrom: metafield(namespace: "custom", key: "refill_from") { value }
                 bulkSkus: metafield(namespace: "custom", key: "bulk_skus") { value }
@@ -141,10 +139,42 @@ const PRODUCT_QUERY = `
                 }
                 featuredMedia { preview { image { url(transform: { maxWidth: 160, maxHeight: 160 }) } } }
                 priceRangeV2 { minVariantPrice { amount currencyCode } }
-                variantsCount { count }
+                variantsCount { count }`;
+
+// The monthly offer, written to Shopify by the discount app: { month, endsAt, maxPercent, count, show }
+const OFFER_FIELD = 'offer: metafield(namespace: "kortingen", key: "actie") { value }';
+
+const PRODUCT_QUERY = `
+    query FindProducts($query: String!) {
+        shop { ${OFFER_FIELD} }
+        products(first: 10, query: $query) { nodes { ${PRODUCT_FIELDS} } }
+    }`;
+
+const OFFER_QUERY = `
+    query MonthlyOffer {
+        shop {
+            ${OFFER_FIELD}
+            offerProducts: metafield(namespace: "kortingen", key: "actie_producten") {
+                references(first: 10) { nodes { ... on Product { ${PRODUCT_FIELDS} } } }
             }
         }
     }`;
+
+// The running monthly offer, or null when there is none or its end date has passed
+export function activeOffer(metafield, now = new Date()) {
+    try {
+        const offer = JSON.parse(metafield?.value || 'null');
+        return offer && new Date(offer.endsAt) > now ? offer : null;
+    } catch {
+        return null;
+    }
+}
+
+// The price with the discount, rounded like the website does (discount rounded down to whole cents)
+export function offerPrice(amount, percent) {
+    const cents = Math.round(Number(amount) * 100);
+    return ((cents - Math.floor((cents * percent) / 100)) / 100).toFixed(2);
+}
 
 // A copy of a product for visitors who are not logged in (shown on the website, cannot be ordered)
 export function isPlaceholderCopy(product) {
@@ -216,7 +246,9 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
     ].filter(Boolean);
 
     let products = [];
+    let offer = null;
     if (useFake) {
+        offer = activeOffer(fakeOffer);
         products = fakeProducts.filter((product) => {
             const title = product.title.toLowerCase();
             return title.replace(/\s/g, '').includes(joined) || words.every((word) => title.includes(word));
@@ -225,6 +257,7 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
         for (const search of searches) {
             const data = await adminGraphql(settings, PRODUCT_QUERY, { query: `status:active ${search}` });
             products = data.products.nodes;
+            offer = activeOffer(data.shop.offer);
             if (products.length === 0) continue;
 
             // Own brand always first: also search only the own brand, so it is found even when
@@ -250,7 +283,29 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
         return (isHouseBrand(settings, product) ? 10 : 0) + (compact.startsWith(joined) ? 2 : 0) + (compact.includes(joined) ? 1 : 0);
     };
     products = [...products].sort((a, b) => score(b) - score(a)).slice(0, 5);
+    return productCards(settings, products, { useFake, country, offer });
+}
 
+// The products of the running monthly offer, as product cards (at most 5).
+// Returns { endsAt, maxPercent, products, moreUrl } or null when there is no offer now.
+// moreUrl: the page with all offer products, only when there are more than the cards show
+export async function findOffer(settings, { useFake, country = 'NL' }) {
+    const shop = useFake
+        ? { offer: fakeOffer, offerProducts: { references: { nodes: fakeProducts.filter((product) => product.offerPercent) } } }
+        : (await adminGraphql(settings, OFFER_QUERY)).shop;
+    const offer = activeOffer(shop.offer);
+    const products = (shop.offerProducts?.references?.nodes || []).filter((product) => product?.status === 'ACTIVE' && Number(product.offerPercent?.value) > 0).slice(0, 5);
+    if (!offer || products.length === 0) return null;
+    return {
+        endsAt: offer.endsAt,
+        maxPercent: offer.maxPercent,
+        products: await productCards(settings, products, { useFake, country, offer }),
+        moreUrl: settings.shopUrl && offer.count > products.length ? `${settings.shopUrl.replace(/\/$/, '')}/collections/actie-van-de-maand` : null,
+    };
+}
+
+// What the widget needs for each product card
+async function productCards(settings, products, { useFake, country, offer }) {
     // Stock label and delivery time, calculated exactly like the website does
     let rules = null;
     let bulkStock = {};
@@ -265,6 +320,13 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
         }
     }
 
+    const discount = (product) => {
+        const percent = offer ? Number(product.offerPercent?.value) : 0;
+        if (!(percent > 0) || !product.priceRangeV2) return null;
+        const price = product.priceRangeV2.minVariantPrice;
+        return { percent, price: { amount: offerPrice(price.amount, percent), currency: price.currencyCode } };
+    };
+
     return products.map((product) => ({
         title: product.title,
         houseBrand: isHouseBrand(settings, product),
@@ -273,6 +335,7 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
         delivery: productDelivery(rules, product, country, bulkStock), // { unit, lo, hi } or null
         image: shopifyImage(product.featuredMedia?.preview?.image?.url),
         price: product.priceRangeV2 ? { amount: product.priceRangeV2.minVariantPrice.amount, currency: product.priceRangeV2.minVariantPrice.currencyCode } : null,
+        discount: discount(product), // monthly offer: { percent, price } or null
         priceFrom: (product.variantsCount?.count ?? 1) > 1, // several sizes: "from € ..."
         url: settings.shopUrl ? `${settings.shopUrl.replace(/\/$/, '')}/products/${encodeURIComponent(product.handle)}` : null,
     }));

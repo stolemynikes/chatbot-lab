@@ -103,6 +103,8 @@
         '.ldc-delivery{font-size:12px;color:#6b7280}' +
         '.ldc-price{font-size:13px;font-weight:700;color:#1e4475;white-space:nowrap}' +
         '.ldc-price small{font-weight:400;color:#6b7280;margin-right:3px}' +
+        '.ldc-price s{font-weight:400;color:#6b7280;margin-right:4px}' +
+        '.ldc-off{align-self:flex-start;background:#c2410c;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}' +
         '.ldc-house{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#1e4475;color:#fff;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px}' +
         '.ldc-house-logo{width:11px;height:14px;flex:none}' +
         '.ldc-order{background:#fff;border:1px solid #e3e5e8;border-radius:12px;margin:6px 0;max-width:92%;overflow:hidden}' +
@@ -672,6 +674,8 @@
                 house.appendChild(document.createTextNode(L.houseBrand));
                 body.appendChild(house);
             }
+            // Monthly offer: percentage, old price crossed out, new price
+            if (product.discount) body.appendChild(el('span', { class: 'ldc-off' }, '−' + product.discount.percent + '%'));
             body.appendChild(el('span', { class: 'ldc-card-title' }, product.title));
             var meta = el('span', { class: 'ldc-card-meta' });
             // Same pills as the website: green "Op voorraad", blue "Leverbaar", orange "Niet op voorraad"
@@ -680,7 +684,8 @@
             if (product.price) {
                 var price = el('span', { class: 'ldc-price' });
                 if (product.priceFrom) price.appendChild(el('small', {}, L.from));
-                price.appendChild(document.createTextNode(formatPrice(product.price)));
+                if (product.discount) price.appendChild(el('s', {}, formatPrice(product.price)));
+                price.appendChild(document.createTextNode(formatPrice(product.discount ? product.discount.price : product.price)));
                 meta.appendChild(price);
             }
             body.appendChild(meta);
