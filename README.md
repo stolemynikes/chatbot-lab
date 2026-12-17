@@ -108,6 +108,17 @@ Do these in order. **Nothing goes live without the owner's explicit OK.**
 - [ ] **Test list**: 200–300 questions in all languages, with typos, slang, rude messages and misuse attempts.
       Shows how often Kasper understands correctly, and which questions go wrong.
 
+### Open points for the handoff (found 2026-12-17)
+
+- [ ] **New Claude API key on the NAS.** The current key is not valid (log of `casper`: "Claude: the API key is not valid"),
+      so Kasper only works with keywords: product names in other languages and questions in free wording are often not understood.
+      Make a key on platform.claude.com (check the credit under Billing), fill it in at NAS panel → Kasper → Instellingen →
+      Voor de beheerder, restart Kasper. Check: ask "Do you sell potassium chloride?", it must show kaliumchloride.
+      The panel says "AI (Claude) — ingesteld" as soon as a key is filled in; it does not check whether the key works.
+- [ ] After that: test the real Claude in all languages (never done with a valid key).
+- [ ] The contact form does not send e-mail yet (`EMAIL_ENABLED`): messages are only saved, so someone must read them until it is on.
+- [ ] The translations in `languages/` are not checked by native speakers; start with accidents and returns.
+
 ### Step 5 – Test the live setup
 
 - [ ] Kasper in the **test store** with the fixed address: all questions, orders, stock, contact form (the e-mail must arrive at info@).
