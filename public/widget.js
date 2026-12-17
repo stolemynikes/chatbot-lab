@@ -105,7 +105,9 @@
         '.ldc-price small{font-weight:400;color:#6b7280;margin-right:3px}' +
         '.ldc-price s{font-weight:400;color:#6b7280;margin-right:4px}' +
         '.ldc-price .ldc-vat{display:block;margin:0;font-size:11px;text-align:right}' +
-        '.ldc-off{align-self:flex-start;background:#c2410c;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}' +
+        '.ldc-price.offer{color:#dc2626}' + // same red as the website
+        '.ldc-card-top{display:flex;align-items:center;gap:8px}' +
+        '.ldc-off{margin-left:auto;background:#c2410c;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}' +
         '.ldc-house{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#1e4475;color:#fff;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px}' +
         '.ldc-house-logo{width:11px;height:14px;flex:none}' +
         '.ldc-order{background:#fff;border:1px solid #e3e5e8;border-radius:12px;margin:6px 0;max-width:92%;overflow:hidden}' +
@@ -669,21 +671,23 @@
                 card.appendChild(el('span', { class: 'ldc-noimg' }));
             }
             var body = el('span', { class: 'ldc-card-body' });
+            // First line: house brand on the left, the monthly offer percentage in the top right corner
+            var top = el('span', { class: 'ldc-card-top' });
             if (product.houseBrand) {
                 var house = el('span', { class: 'ldc-house' });
                 house.appendChild(houseLogo());
                 house.appendChild(document.createTextNode(L.houseBrand));
-                body.appendChild(house);
+                top.appendChild(house);
             }
-            // Monthly offer: percentage, old price crossed out, new price
-            if (product.discount) body.appendChild(el('span', { class: 'ldc-off' }, '−' + product.discount.percent + '%'));
+            if (product.discount) top.appendChild(el('span', { class: 'ldc-off' }, '−' + product.discount.percent + '%'));
+            if (top.firstChild) body.appendChild(top);
             body.appendChild(el('span', { class: 'ldc-card-title' }, product.title));
             var meta = el('span', { class: 'ldc-card-meta' });
             // Same pills as the website: green "Op voorraad", blue "Leverbaar", orange "Niet op voorraad"
             var stock = { in: ['', L.stockIn], avail: [' avail', L.stockAvail], out: [' out', L.stockOut] }[product.stock];
             meta.appendChild(stock ? el('span', { class: 'ldc-badge' + stock[0] }, stock[1]) : el('span'));
             if (product.price) {
-                var price = el('span', { class: 'ldc-price' });
+                var price = el('span', { class: product.discount ? 'ldc-price offer' : 'ldc-price' });
                 var paint = function () { paintPrice(price, product); };
                 paint();
                 pricePainters.push(paint);
