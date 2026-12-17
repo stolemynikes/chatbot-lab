@@ -106,6 +106,9 @@
         '.ldc-price s{font-weight:400;color:#6b7280;margin-right:4px}' +
         '.ldc-price .ldc-vat{display:block;margin:0;font-size:11px;text-align:right}' +
         '.ldc-price.offer{color:#dc2626}' + // same red as the website
+        // Old and new price next to each other: no room for "vanaf" on a narrow card
+        '.ldc-cards{container-type:inline-size}' +
+        '@container (max-width:340px){.ldc-price.offer .ldc-from{display:none}}' +
         '.ldc-card-top{display:flex;align-items:center;gap:8px}' +
         '.ldc-off{margin-left:auto;background:#c2410c;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}' +
         '.ldc-house{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#1e4475;color:#fff;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px}' +
@@ -715,7 +718,7 @@
             return formatPrice(incl ? { amount: Math.round(price.amount * vat.rate * 100) / 100, currency: price.currency } : price);
         };
         node.textContent = '';
-        if (product.priceFrom) node.appendChild(el('small', {}, L.from));
+        if (product.priceFrom) node.appendChild(el('small', { class: 'ldc-from' }, L.from));
         if (product.discount) node.appendChild(el('s', {}, show(product.price)));
         node.appendChild(document.createTextNode(show(product.discount ? product.discount.price : product.price)));
         if (vat) node.appendChild(el('small', { class: 'ldc-vat' }, incl ? L.vatIncl : L.vatExcl));
