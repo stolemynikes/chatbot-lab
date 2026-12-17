@@ -90,18 +90,18 @@
         '.ldc-contact input,.ldc-contact textarea,.ldc-contact select{border:1px solid #c9ccd1;border-radius:6px;padding:7px;font:inherit;background:#fff;color:inherit}' +
         '.ldc-contact textarea{min-height:80px;resize:vertical}' +
         '.ldc-contact-intro{margin:0 0 2px;font-size:13px;color:#4b5563}' +
-        '.ldc-cards{display:flex;flex-direction:column;gap:8px;margin:6px 0;max-width:92%}' +
+        '.ldc-cards{display:flex;flex-direction:column;gap:8px;margin:6px 0}' +
         '.ldc-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3e5e8;border-radius:12px;padding:8px 10px;text-decoration:none;color:#1d1d1f;transition:border-color .15s,box-shadow .15s}' +
         '.ldc-card img,.ldc-noimg{width:56px;height:56px;object-fit:contain;flex:none;border-radius:6px;background:#f5f6f8}' +
         '.ldc-card-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}' +
         '.ldc-card-title{color:#1e4475;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
-        '.ldc-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+        '.ldc-card-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}' +
         '.ldc-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#1a7f37;white-space:nowrap}' +
         '.ldc-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}' +
         '.ldc-badge.out{color:#b35900}' +
         '.ldc-badge.avail{color:#1e63b5}' +
         '.ldc-delivery{font-size:12px;color:#6b7280}' +
-        '.ldc-price{font-size:13px;font-weight:700;color:#1e4475;white-space:nowrap}' +
+        '.ldc-price{margin-left:auto;font-size:13px;font-weight:700;color:#1e4475;white-space:nowrap}' +
         '.ldc-price small{font-weight:400;color:#6b7280;margin-right:3px}' +
         '.ldc-price s{font-weight:400;color:#6b7280;margin-right:4px}' +
         '.ldc-price .ldc-vat{display:block;margin:0;font-size:11px;text-align:right}' +
@@ -681,7 +681,7 @@
             }
             if (product.discount) top.appendChild(el('span', { class: 'ldc-off' }, '−' + product.discount.percent + '%'));
             if (top.firstChild) body.appendChild(top);
-            body.appendChild(el('span', { class: 'ldc-card-title' }, product.title));
+            body.appendChild(el('span', { class: 'ldc-card-title' }, product.title.replace(/ (?=%)/g, '\u00a0')));
             var meta = el('span', { class: 'ldc-card-meta' });
             // Same pills as the website: green "Op voorraad", blue "Leverbaar", orange "Niet op voorraad"
             var stock = { in: ['', L.stockIn], avail: [' avail', L.stockAvail], out: [' out', L.stockOut] }[product.stock];
@@ -806,7 +806,7 @@
         try {
             name = new Intl.DisplayNames([language], { type: 'region' }).of(country) || country;
         } catch (e) {}
-        return (delivery.unit === 'weeks' ? L.weeks : L.days).replace('{country}', name).replace('{range}', range);
+        return (delivery.unit === 'weeks' ? L.weeks : L.days).replace('{range} ', '{range}\u00a0').replace('{country}', name).replace('{range}', String(range).replace('–', '\u2060–\u2060')); // "1–2 werkdagen" stays on one line
     }
 
     function formatPrice(price) {
