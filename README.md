@@ -127,7 +127,7 @@ Do these in order. **Nothing goes live without the owner's explicit OK.**
 | What | Notes |
 |---|---|
 | **Better product search** | Search by CAS number (`7681-11-0`), SKU and synonyms. The store has 19,203 products; CAS is in `custom.cas` and the tags. |
-| **All EU languages** | Translate the fixed texts once (after step 1), someone who speaks the language checks them. Now: NL, EN, DE, FR; other languages get English. |
+| **All EU languages** | Done for the 20 languages of the website (`languages/`). Still to do: someone who speaks the language checks the texts, first of all the answers about accidents and returns |
 | **SDS / CoA links** | Through the existing SDS app (`custom.msds_sheets`, `custom.coa`). |
 | **Partial shipping via GoedGepickt** | Decide first: extra shipping costs for the second parcel? `SPLIT_SHIPMENT_MODE=tag` needs the `write_orders` permission. The cart text says orders ship at once when everything is in stock – align that. |
 | **Remember the chat across pages** | Then product links can open in the same tab. |
@@ -210,6 +210,7 @@ customer message
 | `routes/chatRoute.js` | Chat API: start, message, language, partial shipping, contact |
 | `routes/rateLimit.js` | Brakes per visitor |
 | `safety/guard.js` | Safety filter |
+| `languages/` | One file per language (besides Dutch and English): fixed texts, answers, words to recognise, words for the safety filter. Change an answer in `content/faq.js`? Change it here too |
 | `safety/texts.js` | Fixed texts per language (refusals, order texts, buttons) |
 | `content/faq.js` | Answers to the fixed questions – **fill in `[INVULLEN]`** |
 | `chat/interpreter.js` | Claude: message → form |

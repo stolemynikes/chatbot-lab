@@ -1,7 +1,8 @@
 // Fixed texts that the bot always uses word for word (never written by AI).
-// Add a language by copying the "en" block. Missing languages fall back to English.
+// The other languages are in the folder languages/. Missing languages fall back to English.
+import { languages } from '../languages/index.js';
 
-export const SUPPORTED_LANGUAGES = ['nl', 'en', 'de', 'fr'];
+export const SUPPORTED_LANGUAGES = ['nl', 'en', ...Object.keys(languages)];
 
 const texts = {
     nl: {
@@ -213,5 +214,5 @@ export function pickLanguage(code) {
 }
 
 export function t(language) {
-    return texts[language] || texts.en;
+    return texts[language] || languages[language]?.texts || texts.en;
 }

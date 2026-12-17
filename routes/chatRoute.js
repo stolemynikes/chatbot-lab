@@ -162,7 +162,8 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
         const email = cleanEmail(req.body.email);
         const message = String(req.body.message || '').trim().slice(0, 3000);
         // Only a subject from the list (no free text in the e-mail subject line), plus the order Kasper knows
-        const subjects = t(conversation.language).subjects;
+        // In Dutch, whatever language the customer uses: colleagues read it
+        const subjects = t('nl').subjects;
         const topic = Object.hasOwn(subjects, req.body.topic) ? req.body.topic : 'other';
         const subject = conversation.order ? `${subjects[topic]} (${conversation.order.name})` : subjects[topic];
         if (!name || !email || !message) return res.status(400).send({ text: words.badEmail });

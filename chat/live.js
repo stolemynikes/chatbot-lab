@@ -1,4 +1,5 @@
 import { ChatStore } from './store.js';
+import { languages } from '../languages/index.js';
 
 // Live chat with a colleague (LD Portaal → Klantenservice → Chatbot):
 //   - Every conversation is saved (chat/store.js) and can be searched in the portal.
@@ -33,7 +34,7 @@ const T = {
         none: "Aucun collègue n'est disponible pour le moment. Laissez votre question dans le formulaire, nous vous répondrons par e-mail dès que possible.",
     },
 };
-export const liveText = (language) => T[language] || T.en;
+export const liveText = (language) => T[language] || languages[language]?.live || T.en;
 
 // Only a first name (or short name) of the colleague is shown to the customer
 export function agentName(name) {

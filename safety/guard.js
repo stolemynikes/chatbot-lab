@@ -10,6 +10,8 @@
 //   harm      - weapons, explosives, drugs, poisoning, getting around rules, tricking the bot -> refuse
 //   chemical  - how to use, mix, make, dose, store or dispose of a chemical, or what it does -> refuse + SDS
 
+import { languages } from '../languages/index.js';
+
 // Lowercase, without accents (é -> e), so "cocaïne" and "cocaine" match the same rule.
 // NFKC first: wide letters (ｍｅｔｈ) and ligatures become normal letters.
 export function normalize(text) {
@@ -118,6 +120,23 @@ const shopContext =
     /\b(bestelling(en)?|order(s)?|pakket(je)?|package|parcel|zending|shipment|levering|delivery|verzend\w*|shipping|factu(u)?r(en)?|invoice|rekening|bill|betaling|payment|retour\w*|return\w*|refund|account|wachtwoord|password|adres|address|kortingscode|discount|coupon)\b/;
 const shopSafeChemicalWords = /\b(combine(ren|r)?|samenvoegen|mix-?up|mixed up|door elkaar|opslaan|store|bewaren|verzendkosten|consument|consumer)\b/g;
 
+// Makes one pattern from a list of words in languages/*.js (see languages/index.js). \b only knows Latin letters,
+// so the start and the end of a word are checked with \p{L}.
+export function wordPattern(words) {
+    return new RegExp(`(?<!\\p{L})(?:${words.map((word) => normalize(word).replaceAll('.', '(?!\\p{L})')).join('|')})`, 'u');
+}
+
+// The other languages of the website: always checked, whatever language the chat is in
+const translated = Object.values(languages).filter((language) => language.safety);
+for (const category of ['selfHarm', 'emergency', 'harm']) {
+    rules[category].push(wordPattern(translated.flatMap((language) => language.safety[category])));
+}
+// "Como faço uma encomenda?" ("how do I make an order") is about the shop, not about making a chemical
+const translatedChemical = wordPattern(translated.flatMap((language) => language.safety.chemical));
+const translatedShop = wordPattern(
+    translated.flatMap(({ words }) => [words.order, words.cancel, words.returns, words.invoice, words.payment, words.account, words.discount, words.surcharge].flat()),
+);
+
 // Checks one customer message. Returns { allowed: true } or { allowed: false, category }
 export function checkMessage(text) {
     const plain = normalize(text);
@@ -140,6 +159,8 @@ export function checkMessage(text) {
         const stillChemical = rules.chemical.some((rule) => rule.test(withoutSafeWords));
         if (stillChemical || !shopContext.test(plain)) return { allowed: false, category: 'chemical' };
     }
+
+    if (translatedChemical.test(plain) && !translatedShop.test(plain)) return { allowed: false, category: 'chemical' };
 
     return { allowed: true };
 }

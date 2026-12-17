@@ -5,11 +5,13 @@
 // When the shop changes something (phone hours, payment on account, surcharge...), change it here too.
 //
 // Returns: the return policy on laboratoriumdiscounter.nl. Invoices: the "Invoice" block on the order page in the customer account.
-// Languages without their own text use English.
+// Dutch and English are here, the other languages in the folder languages/. Change an answer? Change it there too.
 // `offerContact` shows the "ask our team" button; `openContactForm` opens the form right away.
 // `keywords` are matched in test mode (lowercase, without accents); a regex where a plain word would match too much
 // ("acties" is also in "reacties"). A message about an order
 // ("where is my order") is handled separately, see chat/testBrain.js.
+
+import { languages } from '../languages/index.js';
 
 export const faq = [
     {
@@ -124,6 +126,13 @@ export const faq = [
         offerContact: true,
     },
 ];
+
+// Put the other languages next to the Dutch and English texts
+for (const [code, language] of Object.entries(languages)) {
+    for (const entry of faq) entry.answer[code] = language.faq[entry.id];
+    const discount = faq.find((entry) => entry.id === 'discount');
+    for (const part of ['offerIntro', 'offerMore', 'more']) discount[part][code] = language[part];
+}
 
 export function faqAnswer(entry, language) {
     return entry.answer[language] || entry.answer.en;

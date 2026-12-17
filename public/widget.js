@@ -28,6 +28,22 @@
         en: { title: 'Kasper · Customer service', placeholder: 'Type your question...', send: 'Send', name: 'Name', email: 'E-mail address', message: 'Your question', subject: 'Subject', formIntro: 'Someone from our customer service team will read your question and reply by e-mail, usually within 24 hours.', open: 'Open chat', close: 'Close', houseBrand: 'House brand', from: 'from', vatIncl: 'incl. VAT', vatExcl: 'excl. VAT', stockIn: 'In stock', stockProd: 'In production', stockAvail: 'Available', stockOut: 'Out of stock', days: 'Delivery to {country}: {range} working days', weeks: 'Delivery to {country}: {range} weeks', offline: 'Kasper is not available right now. You can call us on +31 255 700 210 (Mon–Thu 09:00–16:00, Fri 09:00–12:00) or e-mail info@laboratoriumdiscounter.nl – we usually reply within 24 hours.', callUs: '📞 Call us', mailUs: '✉️ E-mail us', retry: '↻ Try again', offlinePlaceholder: 'Chat not available right now' },
         de: { title: 'Kasper · Kundenservice', placeholder: 'Ihre Frage...', send: 'Senden', name: 'Name', email: 'E-Mail-Adresse', message: 'Ihre Frage', subject: 'Betreff', formIntro: 'Ein Mitarbeiter unseres Kundenservice liest Ihre Frage und antwortet per E-Mail, meist innerhalb von 24 Stunden.', open: 'Chat öffnen', close: 'Schließen', houseBrand: 'Eigenmarke', from: 'ab', vatIncl: 'inkl. MwSt.', vatExcl: 'zzgl. MwSt.', stockIn: 'Auf Lager', stockProd: 'In Produktion', stockAvail: 'Lieferbar', stockOut: 'Nicht auf Lager', days: 'Lieferzeit nach {country}: {range} Werktage', weeks: 'Lieferzeit nach {country}: {range} Wochen', offline: 'Kasper ist gerade nicht erreichbar. Sie erreichen uns telefonisch unter +31 255 700 210 (Mo–Do 09:00–16:00, Fr 09:00–12:00, auf Niederländisch oder Englisch) oder per E-Mail an info@laboratoriumdiscounter.nl – meist antworten wir innerhalb von 24 Stunden.', callUs: '📞 Anrufen', mailUs: '✉️ E-Mail', retry: '↻ Erneut versuchen', offlinePlaceholder: 'Chat gerade nicht erreichbar' },
         fr: { title: 'Kasper · Service client', placeholder: 'Votre question...', send: 'Envoyer', name: 'Nom', email: 'Adresse e-mail', message: 'Votre question', subject: 'Objet', formIntro: 'Un conseiller de notre service client lira votre question et vous répondra par e-mail, généralement sous 24 heures.', open: 'Ouvrir le chat', close: 'Fermer', houseBrand: 'Marque maison', from: 'à partir de', vatIncl: 'TTC', vatExcl: 'HT', stockIn: 'En stock', stockProd: 'En production', stockAvail: 'Disponible', stockOut: 'Rupture de stock', days: 'Livraison vers {country} : {range} jours ouvrés', weeks: 'Livraison vers {country} : {range} semaines', offline: "Kasper n'est pas disponible pour le moment. Vous pouvez nous appeler au +31 255 700 210 (lun–jeu 09h00–16h00, ven 09h00–12h00, en néerlandais ou en anglais) ou écrire à info@laboratoriumdiscounter.nl – nous répondons généralement sous 24 heures.", callUs: '📞 Appeler', mailUs: '✉️ E-mail', retry: '↻ Réessayer', offlinePlaceholder: 'Chat indisponible pour le moment' },
+        es: { title: 'Kasper · Atención al cliente', placeholder: 'Escriba su pregunta...', send: 'Enviar', name: 'Nombre', email: 'Correo electrónico', message: 'Su pregunta', subject: 'Asunto', formIntro: 'Un compañero de atención al cliente leerá su pregunta y le responderá por correo electrónico, normalmente en 24 horas.', open: 'Abrir chat', close: 'Cerrar', houseBrand: 'Marca propia', from: 'desde', vatIncl: 'IVA incl.', vatExcl: 'sin IVA', stockIn: 'En stock', stockProd: 'En producción', stockAvail: 'Disponible', stockOut: 'Sin stock', days: 'Entrega a {country}: {range} días laborables', weeks: 'Entrega a {country}: {range} semanas', offline: 'Kasper no está disponible en este momento. Puede llamarnos al +31 255 700 210 (lu–ju 09:00–16:00, vi 09:00–12:00, en neerlandés o inglés) o escribir a info@laboratoriumdiscounter.nl; normalmente respondemos en 24 horas.', callUs: '📞 Llamar', mailUs: '✉️ Correo', retry: '↻ Reintentar', offlinePlaceholder: 'Chat no disponible ahora' },
+        it: { title: 'Kasper · Servizio clienti', placeholder: 'Scrivi la tua domanda...', send: 'Invia', name: 'Nome', email: 'Indirizzo e-mail', message: 'La tua domanda', subject: 'Oggetto', formIntro: 'Un collega del servizio clienti leggerà la tua domanda e risponderà via e-mail, di solito entro 24 ore.', open: 'Apri chat', close: 'Chiudi', houseBrand: 'Marchio proprio', from: 'da', vatIncl: 'IVA inclusa', vatExcl: 'IVA esclusa', stockIn: 'Disponibile', stockProd: 'In produzione', stockAvail: 'Disponibile', stockOut: 'Non disponibile', days: 'Consegna in {country}: {range} giorni lavorativi', weeks: 'Consegna in {country}: {range} settimane', offline: 'Kasper non è raggiungibile al momento. Puoi chiamarci al +31 255 700 210 (lun–gio 09:00–16:00, ven 09:00–12:00, in olandese o inglese) o scrivere a info@laboratoriumdiscounter.nl; di solito rispondiamo entro 24 ore.', callUs: '📞 Chiama', mailUs: '✉️ E-mail', retry: '↻ Riprova', offlinePlaceholder: 'Chat non disponibile al momento' },
+        pt: { title: 'Kasper · Apoio ao cliente', placeholder: 'Escreva a sua pergunta...', send: 'Enviar', name: 'Nome', email: 'Endereço de e-mail', message: 'A sua pergunta', subject: 'Assunto', formIntro: 'Um colega do apoio ao cliente lê a sua pergunta e responde por e-mail, normalmente em 24 horas.', open: 'Abrir chat', close: 'Fechar', houseBrand: 'Marca própria', from: 'desde', vatIncl: 'c/ IVA', vatExcl: 's/ IVA', stockIn: 'Em stock', stockProd: 'Em produção', stockAvail: 'Disponível', stockOut: 'Sem stock', days: 'Entrega para {country}: {range} dias úteis', weeks: 'Entrega para {country}: {range} semanas', offline: 'O Kasper não está disponível de momento. Pode ligar para +31 255 700 210 (seg–qui 09:00–16:00, sex 09:00–12:00, em neerlandês ou inglês) ou escrever para info@laboratoriumdiscounter.nl; normalmente respondemos em 24 horas.', callUs: '📞 Ligar', mailUs: '✉️ E-mail', retry: '↻ Tentar novamente', offlinePlaceholder: 'Chat indisponível de momento' },
+        da: { title: 'Kasper · Kundeservice', placeholder: 'Skriv dit spørgsmål...', send: 'Send', name: 'Navn', email: 'E-mailadresse', message: 'Dit spørgsmål', subject: 'Emne', formIntro: 'En kollega fra kundeservice læser dit spørgsmål og svarer via e-mail, normalt inden for 24 timer.', open: 'Åbn chat', close: 'Luk', houseBrand: 'Eget mærke', from: 'fra', vatIncl: 'inkl. moms', vatExcl: 'ekskl. moms', stockIn: 'På lager', stockProd: 'I produktion', stockAvail: 'Kan leveres', stockOut: 'Ikke på lager', days: 'Levering til {country}: {range} hverdage', weeks: 'Levering til {country}: {range} uger', offline: 'Kasper er ikke tilgængelig lige nu. Du kan ringe til os på +31 255 700 210 (man–tor 09:00–16:00, fre 09:00–12:00, på nederlandsk eller engelsk) eller skrive til info@laboratoriumdiscounter.nl – vi svarer normalt inden for 24 timer.', callUs: '📞 Ring til os', mailUs: '✉️ E-mail', retry: '↻ Prøv igen', offlinePlaceholder: 'Chatten er ikke tilgængelig' },
+        sv: { title: 'Kasper · Kundtjänst', placeholder: 'Skriv din fråga...', send: 'Skicka', name: 'Namn', email: 'E-postadress', message: 'Din fråga', subject: 'Ämne', formIntro: 'En kollega på kundtjänst läser din fråga och svarar via e-post, oftast inom 24 timmar.', open: 'Öppna chatten', close: 'Stäng', houseBrand: 'Eget märke', from: 'från', vatIncl: 'inkl. moms', vatExcl: 'exkl. moms', stockIn: 'I lager', stockProd: 'I produktion', stockAvail: 'Leveransklar', stockOut: 'Ej i lager', days: 'Leverans till {country}: {range} arbetsdagar', weeks: 'Leverans till {country}: {range} veckor', offline: 'Kasper är inte tillgänglig just nu. Du kan ringa oss på +31 255 700 210 (mån–tor 09:00–16:00, fre 09:00–12:00, på nederländska eller engelska) eller mejla info@laboratoriumdiscounter.nl – vi svarar oftast inom 24 timmar.', callUs: '📞 Ring oss', mailUs: '✉️ E-post', retry: '↻ Försök igen', offlinePlaceholder: 'Chatten är inte tillgänglig just nu' },
+        fi: { title: 'Kasper · Asiakaspalvelu', placeholder: 'Kirjoita kysymyksesi...', send: 'Lähetä', name: 'Nimi', email: 'Sähköpostiosoite', message: 'Kysymyksesi', subject: 'Aihe', formIntro: 'Asiakaspalvelumme lukee kysymyksesi ja vastaa sähköpostitse, yleensä 24 tunnin kuluessa.', open: 'Avaa chat', close: 'Sulje', houseBrand: 'Oma merkki', from: 'alkaen', vatIncl: 'sis. ALV', vatExcl: 'ALV 0 %', stockIn: 'Varastossa', stockProd: 'Tuotannossa', stockAvail: 'Toimitettavissa', stockOut: 'Ei varastossa', days: 'Toimitus ({country}): {range} arkipäivää', weeks: 'Toimitus ({country}): {range} viikkoa', offline: 'Kasper ei ole juuri nyt tavoitettavissa. Voit soittaa meille numeroon +31 255 700 210 (ma–to 09:00–16:00, pe 09:00–12:00, hollanniksi tai englanniksi) tai kirjoittaa osoitteeseen info@laboratoriumdiscounter.nl – vastaamme yleensä 24 tunnin kuluessa.', callUs: '📞 Soita', mailUs: '✉️ Sähköposti', retry: '↻ Yritä uudelleen', offlinePlaceholder: 'Chat ei ole nyt käytettävissä' },
+        et: { title: 'Kasper · Klienditeenindus', placeholder: 'Kirjutage oma küsimus...', send: 'Saada', name: 'Nimi', email: 'E-posti aadress', message: 'Teie küsimus', subject: 'Teema', formIntro: 'Meie klienditeenindus loeb teie küsimust ja vastab e-posti teel, tavaliselt 24 tunni jooksul.', open: 'Ava vestlus', close: 'Sulge', houseBrand: 'Oma kaubamärk', from: 'alates', vatIncl: 'km-ga', vatExcl: 'km-ta', stockIn: 'Laos', stockProd: 'Tootmises', stockAvail: 'Tarnitav', stockOut: 'Laost otsas', days: 'Tarne ({country}): {range} tööpäeva', weeks: 'Tarne ({country}): {range} nädalat', offline: 'Kasper ei ole praegu kättesaadav. Võite helistada numbril +31 255 700 210 (E–N 09:00–16:00, R 09:00–12:00, hollandi või inglise keeles) või kirjutada aadressil info@laboratoriumdiscounter.nl – tavaliselt vastame 24 tunni jooksul.', callUs: '📞 Helistage', mailUs: '✉️ E-post', retry: '↻ Proovi uuesti', offlinePlaceholder: 'Vestlus pole praegu saadaval' },
+        pl: { title: 'Kasper · Obsługa klienta', placeholder: 'Wpisz pytanie...', send: 'Wyślij', name: 'Imię i nazwisko', email: 'Adres e-mail', message: 'Twoje pytanie', subject: 'Temat', formIntro: 'Nasz dział obsługi klienta przeczyta pytanie i odpowie e-mailem, zwykle w ciągu 24 godzin.', open: 'Otwórz czat', close: 'Zamknij', houseBrand: 'Marka własna', from: 'od', vatIncl: 'brutto', vatExcl: 'netto', stockIn: 'Dostępne', stockProd: 'W produkcji', stockAvail: 'Dostępne', stockOut: 'Brak w magazynie', days: 'Dostawa ({country}): {range} dni robocze', weeks: 'Dostawa ({country}): {range} tygodnie', offline: 'Kasper jest chwilowo niedostępny. Zadzwoń do nas: +31 255 700 210 (pon.–czw. 09:00–16:00, pt. 09:00–12:00, po niderlandzku lub angielsku) lub napisz na info@laboratoriumdiscounter.nl – zwykle odpowiadamy w ciągu 24 godzin.', callUs: '📞 Zadzwoń', mailUs: '✉️ E-mail', retry: '↻ Spróbuj ponownie', offlinePlaceholder: 'Czat chwilowo niedostępny' },
+        cs: { title: 'Kasper · Zákaznický servis', placeholder: 'Napište svůj dotaz...', send: 'Odeslat', name: 'Jméno', email: 'E-mailová adresa', message: 'Váš dotaz', subject: 'Předmět', formIntro: 'Náš zákaznický servis si dotaz přečte a odpoví e-mailem, obvykle do 24 hodin.', open: 'Otevřít chat', close: 'Zavřít', houseBrand: 'Vlastní značka', from: 'od', vatIncl: 's DPH', vatExcl: 'bez DPH', stockIn: 'Skladem', stockProd: 'Ve výrobě', stockAvail: 'Dodáváme', stockOut: 'Není skladem', days: 'Doručení ({country}): {range} pracovní dny', weeks: 'Doručení ({country}): {range} týdny', offline: 'Kasper teď není dostupný. Můžete nám zavolat na +31 255 700 210 (po–čt 09:00–16:00, pá 09:00–12:00, nizozemsky nebo anglicky) nebo napsat na info@laboratoriumdiscounter.nl – obvykle odpovídáme do 24 hodin.', callUs: '📞 Zavolat', mailUs: '✉️ E-mail', retry: '↻ Zkusit znovu', offlinePlaceholder: 'Chat teď není dostupný' },
+        sk: { title: 'Kasper · Zákaznícky servis', placeholder: 'Napíšte svoju otázku...', send: 'Odoslať', name: 'Meno', email: 'E-mailová adresa', message: 'Vaša otázka', subject: 'Predmet', formIntro: 'Náš zákaznícky servis si otázku prečíta a odpovie e-mailom, zvyčajne do 24 hodín.', open: 'Otvoriť chat', close: 'Zavrieť', houseBrand: 'Vlastná značka', from: 'od', vatIncl: 's DPH', vatExcl: 'bez DPH', stockIn: 'Na sklade', stockProd: 'Vo výrobe', stockAvail: 'Dodávame', stockOut: 'Nie je na sklade', days: 'Doručenie ({country}): {range} pracovné dni', weeks: 'Doručenie ({country}): {range} týždne', offline: 'Kasper teraz nie je dostupný. Môžete nám zavolať na +31 255 700 210 (po–št 09:00–16:00, pi 09:00–12:00, po holandsky alebo anglicky) alebo napísať na info@laboratoriumdiscounter.nl – zvyčajne odpovedáme do 24 hodín.', callUs: '📞 Zavolať', mailUs: '✉️ E-mail', retry: '↻ Skúsiť znova', offlinePlaceholder: 'Chat teraz nie je dostupný' },
+        sl: { title: 'Kasper · Pomoč strankam', placeholder: 'Vpišite vprašanje...', send: 'Pošlji', name: 'Ime', email: 'E-poštni naslov', message: 'Vaše vprašanje', subject: 'Zadeva', formIntro: 'Naša služba za pomoč strankam prebere vprašanje in odgovori po e-pošti, običajno v 24 urah.', open: 'Odpri klepet', close: 'Zapri', houseBrand: 'Lastna blagovna znamka', from: 'od', vatIncl: 'z DDV', vatExcl: 'brez DDV', stockIn: 'Na zalogi', stockProd: 'V proizvodnji', stockAvail: 'Dobavljivo', stockOut: 'Ni na zalogi', days: 'Dostava ({country}): {range} delovnih dni', weeks: 'Dostava ({country}): {range} tedne', offline: 'Kasper trenutno ni dosegljiv. Pokličete nas lahko na +31 255 700 210 (pon.–čet. 09:00–16:00, pet. 09:00–12:00, v nizozemščini ali angleščini) ali pišete na info@laboratoriumdiscounter.nl – običajno odgovorimo v 24 urah.', callUs: '📞 Pokličite', mailUs: '✉️ E-pošta', retry: '↻ Poskusi znova', offlinePlaceholder: 'Klepet trenutno ni na voljo' },
+        hr: { title: 'Kasper · Korisnička služba', placeholder: 'Upišite pitanje...', send: 'Pošalji', name: 'Ime', email: 'Adresa e-pošte', message: 'Vaše pitanje', subject: 'Predmet', formIntro: 'Naša korisnička služba pročitat će pitanje i odgovoriti e-poštom, obično u roku od 24 sata.', open: 'Otvori chat', close: 'Zatvori', houseBrand: 'Vlastita marka', from: 'od', vatIncl: 's PDV-om', vatExcl: 'bez PDV-a', stockIn: 'Na zalihi', stockProd: 'U proizvodnji', stockAvail: 'Dostupno', stockOut: 'Nije na zalihi', days: 'Dostava ({country}): {range} radna dana', weeks: 'Dostava ({country}): {range} tjedna', offline: 'Kasper trenutačno nije dostupan. Možete nas nazvati na +31 255 700 210 (pon–čet 09:00–16:00, pet 09:00–12:00, na nizozemskom ili engleskom) ili pisati na info@laboratoriumdiscounter.nl – obično odgovaramo u roku od 24 sata.', callUs: '📞 Nazovite', mailUs: '✉️ E-pošta', retry: '↻ Pokušaj ponovno', offlinePlaceholder: 'Chat trenutačno nije dostupan' },
+        hu: { title: 'Kasper · Ügyfélszolgálat', placeholder: 'Írja be a kérdését...', send: 'Küldés', name: 'Név', email: 'E-mail-cím', message: 'Az Ön kérdése', subject: 'Tárgy', formIntro: 'Ügyfélszolgálatunk elolvassa a kérdését, és e-mailben válaszol, általában 24 órán belül.', open: 'Csevegés megnyitása', close: 'Bezárás', houseBrand: 'Saját márka', from: 'már', vatIncl: 'bruttó', vatExcl: 'nettó', stockIn: 'Raktáron', stockProd: 'Gyártás alatt', stockAvail: 'Szállítható', stockOut: 'Nincs raktáron', days: 'Szállítás ide: {country}, {range} munkanap', weeks: 'Szállítás ide: {country}, {range} hét', offline: 'Kasper most nem érhető el. Hívjon minket a +31 255 700 210 számon (h–cs 09:00–16:00, p 09:00–12:00, hollandul vagy angolul), vagy írjon az info@laboratoriumdiscounter.nl címre – általában 24 órán belül válaszolunk.', callUs: '📞 Hívás', mailUs: '✉️ E-mail', retry: '↻ Újra', offlinePlaceholder: 'A csevegés most nem érhető el' },
+        ro: { title: 'Kasper · Serviciu clienți', placeholder: 'Scrieți întrebarea...', send: 'Trimite', name: 'Nume', email: 'Adresă de e-mail', message: 'Întrebarea dvs.', subject: 'Subiect', formIntro: 'Serviciul nostru clienți citește întrebarea și răspunde prin e-mail, de obicei în 24 de ore.', open: 'Deschide chatul', close: 'Închide', houseBrand: 'Marcă proprie', from: 'de la', vatIncl: 'cu TVA', vatExcl: 'fără TVA', stockIn: 'În stoc', stockProd: 'În producție', stockAvail: 'Disponibil', stockOut: 'Stoc epuizat', days: 'Livrare în {country}: {range} zile lucrătoare', weeks: 'Livrare în {country}: {range} săptămâni', offline: 'Kasper nu este disponibil momentan. Ne puteți suna la +31 255 700 210 (lu–jo 09:00–16:00, vi 09:00–12:00, în neerlandeză sau engleză) sau ne puteți scrie la info@laboratoriumdiscounter.nl – de obicei răspundem în 24 de ore.', callUs: '📞 Sunați', mailUs: '✉️ E-mail', retry: '↻ Încearcă din nou', offlinePlaceholder: 'Chat indisponibil momentan' },
+        bg: { title: 'Kasper · Обслужване на клиенти', placeholder: 'Напишете въпроса си...', send: 'Изпрати', name: 'Име', email: 'Имейл адрес', message: 'Вашият въпрос', subject: 'Тема', formIntro: 'Нашето обслужване на клиенти ще прочете въпроса Ви и ще отговори по имейл, обикновено до 24 часа.', open: 'Отвори чата', close: 'Затвори', houseBrand: 'Собствена марка', from: 'от', vatIncl: 'с ДДС', vatExcl: 'без ДДС', stockIn: 'В наличност', stockProd: 'В производство', stockAvail: 'Доставя се', stockOut: 'Няма в наличност', days: 'Доставка до {country}: {range} работни дни', weeks: 'Доставка до {country}: {range} седмици', offline: 'В момента Kasper не е достъпен. Можете да ни се обадите на +31 255 700 210 (пн–чт 09:00–16:00, пт 09:00–12:00, на нидерландски или английски) или да пишете на info@laboratoriumdiscounter.nl – обикновено отговаряме до 24 часа.', callUs: '📞 Обадете се', mailUs: '✉️ Имейл', retry: '↻ Опитай отново', offlinePlaceholder: 'Чатът не е достъпен в момента' },
+        el: { title: 'Kasper · Εξυπηρέτηση πελατών', placeholder: 'Γράψτε την ερώτησή σας...', send: 'Αποστολή', name: 'Όνομα', email: 'Διεύθυνση e-mail', message: 'Η ερώτησή σας', subject: 'Θέμα', formIntro: 'Η εξυπηρέτηση πελατών μας θα διαβάσει την ερώτησή σας και θα απαντήσει μέσω e-mail, συνήθως εντός 24 ωρών.', open: 'Άνοιγμα συνομιλίας', close: 'Κλείσιμο', houseBrand: 'Ίδια μάρκα', from: 'από', vatIncl: 'με ΦΠΑ', vatExcl: 'χωρίς ΦΠΑ', stockIn: 'Διαθέσιμο', stockProd: 'Σε παραγωγή', stockAvail: 'Διαθέσιμο για παράδοση', stockOut: 'Μη διαθέσιμο', days: 'Παράδοση σε {country}: {range} εργάσιμες ημέρες', weeks: 'Παράδοση σε {country}: {range} εβδομάδες', offline: 'Ο Kasper δεν είναι διαθέσιμος αυτή τη στιγμή. Μπορείτε να μας καλέσετε στο +31 255 700 210 (Δευ–Πέμ 09:00–16:00, Παρ 09:00–12:00, στα ολλανδικά ή αγγλικά) ή να γράψετε στο info@laboratoriumdiscounter.nl – συνήθως απαντάμε εντός 24 ωρών.', callUs: '📞 Καλέστε μας', mailUs: '✉️ E-mail', retry: '↻ Δοκιμάστε ξανά', offlinePlaceholder: 'Η συνομιλία δεν είναι διαθέσιμη' },
     };
     // Texts on the order card
     var orderLabels = {
@@ -35,8 +51,29 @@
         en: { orderedOn: 'Ordered on', total: 'Total', track: 'Track your parcel', status: { fulfilled: 'Shipped', partially_fulfilled: 'Partly shipped', unfulfilled: 'Processing', cancelled: 'Cancelled', on_hold: 'On hold' }, item: { shipped: 'Shipped', preparing: 'Being prepared', backorder: 'Not in stock yet', cancelled: 'Cancelled' } },
         de: { orderedOn: 'Bestellt am', total: 'Gesamt', track: 'Sendung verfolgen', status: { fulfilled: 'Versendet', partially_fulfilled: 'Teilweise versendet', unfulfilled: 'In Bearbeitung', cancelled: 'Storniert', on_hold: 'Angehalten' }, item: { shipped: 'Versendet', preparing: 'Wird vorbereitet', backorder: 'Noch nicht auf Lager', cancelled: 'Storniert' } },
         fr: { orderedOn: 'Commandé le', total: 'Total', track: 'Suivre mon colis', status: { fulfilled: 'Expédiée', partially_fulfilled: 'Partiellement expédiée', unfulfilled: 'En traitement', cancelled: 'Annulée', on_hold: 'En attente' }, item: { shipped: 'Expédié', preparing: 'En préparation', backorder: 'Pas encore en stock', cancelled: 'Annulé' } },
+        es: { orderedOn: 'Pedido el', total: 'Total', track: 'Seguir mi paquete', status: { fulfilled: 'Enviado', partially_fulfilled: 'Enviado en parte', unfulfilled: 'En proceso', cancelled: 'Cancelado', on_hold: 'En espera' }, item: { shipped: 'Enviado', preparing: 'En preparación', backorder: 'Aún sin stock', cancelled: 'Cancelado' } },
+        it: { orderedOn: 'Ordinato il', total: 'Totale', track: 'Traccia il pacco', status: { fulfilled: 'Spedito', partially_fulfilled: 'Spedito in parte', unfulfilled: 'In lavorazione', cancelled: 'Annullato', on_hold: 'In sospeso' }, item: { shipped: 'Spedito', preparing: 'In preparazione', backorder: 'Non ancora disponibile', cancelled: 'Annullato' } },
+        pt: { orderedOn: 'Encomendado em', total: 'Total', track: 'Seguir a encomenda', status: { fulfilled: 'Enviada', partially_fulfilled: 'Enviada em parte', unfulfilled: 'Em processamento', cancelled: 'Cancelada', on_hold: 'Em espera' }, item: { shipped: 'Enviado', preparing: 'Em preparação', backorder: 'Ainda sem stock', cancelled: 'Cancelado' } },
+        da: { orderedOn: 'Bestilt den', total: 'I alt', track: 'Følg din pakke', status: { fulfilled: 'Afsendt', partially_fulfilled: 'Delvist afsendt', unfulfilled: 'Behandles', cancelled: 'Annulleret', on_hold: 'På pause' }, item: { shipped: 'Afsendt', preparing: 'Klargøres', backorder: 'Endnu ikke på lager', cancelled: 'Annulleret' } },
+        sv: { orderedOn: 'Beställd den', total: 'Totalt', track: 'Spåra ditt paket', status: { fulfilled: 'Skickad', partially_fulfilled: 'Delvis skickad', unfulfilled: 'Behandlas', cancelled: 'Avbruten', on_hold: 'Pausad' }, item: { shipped: 'Skickad', preparing: 'Förbereds', backorder: 'Ännu inte i lager', cancelled: 'Avbruten' } },
+        fi: { orderedOn: 'Tilattu', total: 'Yhteensä', track: 'Seuraa pakettia', status: { fulfilled: 'Lähetetty', partially_fulfilled: 'Osittain lähetetty', unfulfilled: 'Käsittelyssä', cancelled: 'Peruutettu', on_hold: 'Pidossa' }, item: { shipped: 'Lähetetty', preparing: 'Valmistellaan', backorder: 'Ei vielä varastossa', cancelled: 'Peruutettu' } },
+        et: { orderedOn: 'Tellitud', total: 'Kokku', track: 'Jälgi pakki', status: { fulfilled: 'Teele pandud', partially_fulfilled: 'Osaliselt teele pandud', unfulfilled: 'Töötlemisel', cancelled: 'Tühistatud', on_hold: 'Ootel' }, item: { shipped: 'Teele pandud', preparing: 'Ettevalmistamisel', backorder: 'Pole veel laos', cancelled: 'Tühistatud' } },
+        pl: { orderedOn: 'Zamówiono', total: 'Razem', track: 'Śledź paczkę', status: { fulfilled: 'Wysłane', partially_fulfilled: 'Częściowo wysłane', unfulfilled: 'W realizacji', cancelled: 'Anulowane', on_hold: 'Wstrzymane' }, item: { shipped: 'Wysłano', preparing: 'W przygotowaniu', backorder: 'Jeszcze niedostępne', cancelled: 'Anulowano' } },
+        cs: { orderedOn: 'Objednáno', total: 'Celkem', track: 'Sledovat zásilku', status: { fulfilled: 'Odesláno', partially_fulfilled: 'Částečně odesláno', unfulfilled: 'Zpracovává se', cancelled: 'Zrušeno', on_hold: 'Pozastaveno' }, item: { shipped: 'Odesláno', preparing: 'Připravuje se', backorder: 'Zatím není skladem', cancelled: 'Zrušeno' } },
+        sk: { orderedOn: 'Objednané', total: 'Spolu', track: 'Sledovať zásielku', status: { fulfilled: 'Odoslané', partially_fulfilled: 'Čiastočne odoslané', unfulfilled: 'Spracúva sa', cancelled: 'Zrušené', on_hold: 'Pozastavené' }, item: { shipped: 'Odoslané', preparing: 'Pripravuje sa', backorder: 'Zatiaľ nie je na sklade', cancelled: 'Zrušené' } },
+        sl: { orderedOn: 'Naročeno', total: 'Skupaj', track: 'Sledi paketu', status: { fulfilled: 'Poslano', partially_fulfilled: 'Delno poslano', unfulfilled: 'V obdelavi', cancelled: 'Preklicano', on_hold: 'Zadržano' }, item: { shipped: 'Poslano', preparing: 'V pripravi', backorder: 'Še ni na zalogi', cancelled: 'Preklicano' } },
+        hr: { orderedOn: 'Naručeno', total: 'Ukupno', track: 'Prati paket', status: { fulfilled: 'Poslano', partially_fulfilled: 'Djelomično poslano', unfulfilled: 'U obradi', cancelled: 'Otkazano', on_hold: 'Na čekanju' }, item: { shipped: 'Poslano', preparing: 'U pripremi', backorder: 'Još nije na zalihi', cancelled: 'Otkazano' } },
+        hu: { orderedOn: 'Megrendelve', total: 'Összesen', track: 'Csomag követése', status: { fulfilled: 'Feladva', partially_fulfilled: 'Részben feladva', unfulfilled: 'Feldolgozás alatt', cancelled: 'Törölve', on_hold: 'Várakozik' }, item: { shipped: 'Feladva', preparing: 'Előkészítés alatt', backorder: 'Még nincs raktáron', cancelled: 'Törölve' } },
+        ro: { orderedOn: 'Comandat pe', total: 'Total', track: 'Urmărește coletul', status: { fulfilled: 'Expediată', partially_fulfilled: 'Expediată parțial', unfulfilled: 'În procesare', cancelled: 'Anulată', on_hold: 'În așteptare' }, item: { shipped: 'Expediat', preparing: 'În pregătire', backorder: 'Încă nu este în stoc', cancelled: 'Anulat' } },
+        bg: { orderedOn: 'Поръчано на', total: 'Общо', track: 'Проследи пратката', status: { fulfilled: 'Изпратена', partially_fulfilled: 'Частично изпратена', unfulfilled: 'Обработва се', cancelled: 'Анулирана', on_hold: 'Задържана' }, item: { shipped: 'Изпратено', preparing: 'Подготвя се', backorder: 'Още не е в наличност', cancelled: 'Анулирано' } },
+        el: { orderedOn: 'Ημερομηνία παραγγελίας:', total: 'Σύνολο', track: 'Παρακολούθηση δέματος', status: { fulfilled: 'Απεστάλη', partially_fulfilled: 'Απεστάλη εν μέρει', unfulfilled: 'Σε επεξεργασία', cancelled: 'Ακυρώθηκε', on_hold: 'Σε αναμονή' }, item: { shipped: 'Απεστάλη', preparing: 'Ετοιμάζεται', backorder: 'Δεν είναι ακόμη διαθέσιμο', cancelled: 'Ακυρώθηκε' } },
     };
-    var languageNames = { nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français' };
+    // In the order of the language menu
+    var languageNames = {
+        nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français',
+        bg: 'Български', cs: 'Čeština', da: 'Dansk', et: 'Eesti', el: 'Ελληνικά', es: 'Español', hr: 'Hrvatski', it: 'Italiano', hu: 'Magyar',
+        pl: 'Polski', pt: 'Português', ro: 'Română', sk: 'Slovenčina', sl: 'Slovenščina', fi: 'Suomi', sv: 'Svenska',
+    };
     language = language.slice(0, 2).toLowerCase();
     if (!labels[language]) language = 'en';
     var L = labels[language];
@@ -61,7 +98,17 @@
     try {
         saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
     } catch (e) {}
-    if (!saved || typeof saved.id !== 'string' || !Array.isArray(saved.history)) saved = null;
+    // A tab can stay open (or be brought back by the browser) for months. The server forgets a conversation after
+    // 2 hours without messages (limits.conversationIdleMinutes in config.js), so an older one is not shown either.
+    var KEEP_MS = 2 * 60 * 60 * 1000;
+    var lastMessageAt = (saved && Number(saved.at)) || 0;
+    function tooOld() { return Date.now() - lastMessageAt > KEEP_MS; }
+    if (!saved || typeof saved.id !== 'string' || !Array.isArray(saved.history) || tooOld()) {
+        saved = null;
+        try {
+            sessionStorage.removeItem(STORE_KEY);
+        } catch (e) {}
+    }
 
     var css =
         '.ldc-btn-icon{width:32px;height:32px;display:block;margin:auto}' +
@@ -87,6 +134,7 @@
         '#ldc-input{flex:1;min-width:0;border:0;padding:12px;font:inherit;font-size:16px;outline:none}' +
         '#ldc-send{border:0;background:#1e4475;color:#fff;padding:0 16px;cursor:pointer;font:inherit}' +
         '.ldc-contact{background:#fff;border:1px solid #e3e5e8;border-radius:10px;padding:10px;margin:6px 0;display:flex;flex-direction:column;gap:6px}' +
+        '.ldc-contact-error{margin:0;color:#b42318;font-size:14px}.ldc-contact-error:empty{display:none}' +
         '.ldc-contact input,.ldc-contact textarea,.ldc-contact select{border:1px solid #c9ccd1;border-radius:6px;padding:7px;font:inherit;background:#fff;color:inherit}' +
         '.ldc-contact textarea{min-height:80px;resize:vertical}' +
         '.ldc-contact-intro{margin:0 0 2px;font-size:13px;color:#4b5563}' +
@@ -145,7 +193,7 @@
         '.ldc-flag svg{display:block;width:100%;height:100%}' +
         '.ldc-chev{width:10px;height:6px;transition:transform .2s}' +
         '.ldc-lang[aria-expanded=true] .ldc-chev{transform:rotate(180deg)}' +
-        '.ldc-lang-menu{position:absolute;right:12px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;display:none;z-index:2;min-width:180px}' +
+        '.ldc-lang-menu{position:absolute;right:12px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;display:none;z-index:2;min-width:180px;max-height:calc(100% - 90px);overflow-y:auto;overscroll-behavior:contain}' +
         '.ldc-lang-menu.open{display:block;animation:ldc-in .18s ease-out}' +
         '.ldc-lang-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px;border-radius:7px;font:inherit;color:#1d1d1f;cursor:pointer;text-align:left}' +
         '.ldc-lang-item[aria-current=true]{font-weight:700;color:#1e4475}' +
@@ -287,6 +335,10 @@
             if (!phone.matches) input.focus();
             // Start in the language the customer chose before (language menu), otherwise the language of the website.
             // When the customer writes in another language, Kasper switches by himself.
+            if (conversationId && !busy && liveStatus === 'bot' && tooOld()) {
+                conversationId = null;
+                log.textContent = '';
+            }
             if (!conversationId && !log.firstChild) {
                 applyLanguage(savedLanguage || language);
                 start();
@@ -321,7 +373,7 @@
     // The language menu: flag + name, the current language marked
     function openMenu() {
         languageMenu.textContent = '';
-        ['nl', 'en', 'de', 'fr'].forEach(function (code) {
+        Object.keys(languageNames).forEach(function (code) {
             var item = el('button', { type: 'button', class: 'ldc-lang-item', role: 'menuitem', 'aria-current': code === language ? 'true' : 'false' });
             item.appendChild(flag(code));
             item.appendChild(el('span', {}, languageNames[code]));
@@ -439,7 +491,32 @@
         var stripes = function (colors) {
             return colors.map(function (color, i) { return ['rect', { y: i * 2, width: 9, height: 2, fill: color }]; });
         };
+        var columns = function (colors) {
+            return colors.map(function (color, i) { return ['rect', { x: i * 3, width: 3, height: 6, fill: color }]; });
+        };
+        var cross = function (back, front) {
+            return [['rect', { width: 9, height: 6, fill: back }], ['path', { d: 'M3.2 0V6M0 3H9', stroke: front, 'stroke-width': 1.3 }]];
+        };
+        var shield = function (x, y, color) { // simplified: the flag is only 20 pixels wide
+            return ['path', { d: 'M' + x + ' ' + y + 'h2v1.6l-1 1l-1-1z', fill: color, stroke: '#FFFFFF', 'stroke-width': 0.3 }];
+        };
         var drawings = {
+            bg: ['0 0 9 6', stripes(['#FFFFFF', '#00966E', '#D62612'])],
+            cs: ['0 0 9 6', [['rect', { width: 9, height: 3, fill: '#FFFFFF' }], ['rect', { y: 3, width: 9, height: 3, fill: '#D7141A' }], ['path', { d: 'M0 0L4.5 3L0 6z', fill: '#11457E' }]]],
+            da: ['0 0 9 6', cross('#C8102E', '#FFFFFF')],
+            et: ['0 0 9 6', stripes(['#0072CE', '#000000', '#FFFFFF'])],
+            el: ['0 0 27 18', [['rect', { width: 27, height: 18, fill: '#0D5EAF' }], ['path', { d: 'M10 3H27M10 7H27M0 11H27M0 15H27M5 0V10M0 5H10', stroke: '#FFFFFF', 'stroke-width': 2 }]]],
+            es: ['0 0 9 6', [['rect', { width: 9, height: 6, fill: '#AA151B' }], ['rect', { y: 1.5, width: 9, height: 3, fill: '#F1BF00' }]]],
+            fi: ['0 0 9 6', cross('#FFFFFF', '#002F6C')],
+            hr: ['0 0 9 6', stripes(['#FF0000', '#FFFFFF', '#171796']).concat([shield(3.5, 1.5, '#FF0000')])],
+            hu: ['0 0 9 6', stripes(['#CE2939', '#FFFFFF', '#477050'])],
+            it: ['0 0 9 6', columns(['#008C45', '#F4F5F0', '#CD212A'])],
+            pl: ['0 0 9 6', [['rect', { width: 9, height: 3, fill: '#FFFFFF' }], ['rect', { y: 3, width: 9, height: 3, fill: '#DC143C' }]]],
+            pt: ['0 0 9 6', [['rect', { width: 9, height: 6, fill: '#DA291C' }], ['rect', { width: 3.6, height: 6, fill: '#046A38' }], ['path', { d: 'M2.4 3a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0', fill: '#FFE900' }]]],
+            ro: ['0 0 9 6', columns(['#002B7F', '#FCD116', '#CE1126'])],
+            sk: ['0 0 9 6', stripes(['#FFFFFF', '#0B4EA2', '#EE1C25']).concat([shield(1.8, 1.6, '#EE1C25')])],
+            sl: ['0 0 9 6', stripes(['#FFFFFF', '#005DA4', '#ED1C24']).concat([shield(1.5, 0.8, '#005DA4')])],
+            sv: ['0 0 9 6', cross('#006AA7', '#FECC02')],
             nl: ['0 0 9 6', stripes(['#AE1C28', '#FFFFFF', '#21468B'])],
             de: ['0 0 9 6', stripes(['#000000', '#DD0000', '#FFCE00'])],
             fr: ['0 0 3 2', [['rect', { x: 0, width: 1, height: 2, fill: '#0055A4' }], ['rect', { x: 1, width: 1, height: 2, fill: '#FFFFFF' }], ['rect', { x: 2, width: 1, height: 2, fill: '#EF4135' }]]],
@@ -798,7 +875,7 @@
     function formatDate(iso) {
         var date = new Date(iso);
         if (!iso || isNaN(date)) return '';
-        var locale = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }[language] || 'nl-NL';
+        var locale = language === 'en' ? 'en-GB' : language;
         return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
@@ -813,9 +890,9 @@
     }
 
     function formatPrice(price) {
-        var locale = { nl: 'nl-NL', en: 'en-IE', de: 'de-DE', fr: 'fr-FR' }[language] || 'nl-NL';
+        var locale = { nl: 'nl-NL', en: 'en-IE', pt: 'pt-PT' }[language] || language;
         try {
-            return new Intl.NumberFormat(locale, { style: 'currency', currency: price.currency }).format(Number(price.amount));
+            return new Intl.NumberFormat(locale, { style: 'currency', currency: price.currency, currencyDisplay: 'narrowSymbol' }).format(Number(price.amount));
         } catch (e) {
             return price.amount + ' ' + price.currency;
         }
@@ -925,6 +1002,7 @@
     // Saves the conversation in this tab (see STORE_KEY)
     function remember(item) {
         history.push(item);
+        lastMessageAt = Date.now();
         if (history.length > MAX_SAVED) history = history.slice(-MAX_SAVED);
         save();
     }
@@ -932,7 +1010,7 @@
     function save() {
         if (!conversationId) return;
         try {
-            sessionStorage.setItem(STORE_KEY, JSON.stringify({ id: conversationId, language: language, open: box.classList.contains('open'), history: history, live: liveStatus, liveSeq: liveSeq }));
+            sessionStorage.setItem(STORE_KEY, JSON.stringify({ id: conversationId, at: lastMessageAt, language: language, open: box.classList.contains('open'), history: history, live: liveStatus, liveSeq: liveSeq }));
         } catch (e) {}
     }
 
@@ -975,7 +1053,8 @@
         var name = el('input', { type: 'text', placeholder: L.name, maxlength: '100', required: 'required', autocomplete: 'name' });
         var email = el('input', { type: 'email', placeholder: L.email, maxlength: '254', required: 'required', autocomplete: 'email' });
         // Subject: a dropdown with the fitting subject already chosen, "Other question" last
-        var subject = el('select', { 'aria-label': L.subject });
+        // data-native-select: the phone's or browser's own list. The website's list (theme snippet lab-select) covers the whole chat
+        var subject = el('select', { 'aria-label': L.subject, 'data-native-select': '' });
         for (var key in contactSubjects || { other: L.subject }) {
             var option = el('option', { value: key }, (contactSubjects || { other: L.subject })[key]);
             if (key === contactTopic) option.selected = true;
@@ -988,7 +1067,8 @@
         buttons.appendChild(submit);
         buttons.appendChild(cancel);
         var intro = el('p', { class: 'ldc-contact-intro' }, L.formIntro);
-        [intro, subject, name, email, message, buttons].forEach(function (node) { formBox.appendChild(node); });
+        var error = el('p', { class: 'ldc-contact-error', role: 'alert' });
+        [intro, subject, name, email, message, error, buttons].forEach(function (node) { formBox.appendChild(node); });
         add(formBox);
         name.focus();
 
@@ -996,8 +1076,16 @@
         formBox.addEventListener('submit', function (event) {
             event.preventDefault();
             submit.disabled = true;
+            error.textContent = '';
             post('/contact', { conversationId: conversationId, topic: subject.value, name: name.value, email: email.value, message: message.value })
                 .then(function (answer) {
+                    // Not sent (wrong e-mail address, mail server down): the form stays open with everything the customer typed
+                    if (answer.__status !== 200) {
+                        error.textContent = answer.text || L.offline;
+                        submit.disabled = false;
+                        if (answer.__status === 400) email.focus();
+                        return;
+                    }
                     formBox.remove();
                     show(answer.text || L.offline, 'bot');
                     if (answer.text) remember({ bot: { text: answer.text } });

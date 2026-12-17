@@ -1,4 +1,5 @@
-import { checkMessage, normalize } from '../safety/guard.js';
+import { checkMessage, normalize, wordPattern } from '../safety/guard.js';
+import { languages } from '../languages/index.js';
 import { t } from '../safety/texts.js';
 import { faq, faqAnswer } from '../content/faq.js';
 import { findOrderNumber, findEmail, findOrder, findOffer, findProducts, productWords } from '../shopify/orders.js';
@@ -21,11 +22,30 @@ const greetingStart = /^(hoi|hallo|hey|hi|hello|hai|yo|goede|goeie|good|guten|mo
 const goodbyeWords = /^(nee|neen|no|nein|non)?[ ,.!]*(dank je( wel)?|dankjewel|bedankt|thanks|thank you|danke( schon)?|merci( beaucoup)?|dat was (het|alles)|that'?s (it|all)|das wars?|c'?est tout)?[ ,.!]*$/;
 const stockWords = /\b(op voorraad|voorraad|leverbaar|beschikbaar|in stock|available|availability|auf lager|lieferbar|verfugbar|en stock|disponible)\b/;
 
+// The words of the other languages (languages/*.js): a pattern per topic, and whole messages for hello and thanks
+const translated = {};
+for (const [code, { words, texts }] of Object.entries(languages)) {
+    if (!words) continue;
+    const { hello, thanks, small, ...topics } = words;
+    translated[code] = { hello: hello.map(normalize), thanks: [...thanks, texts.noThanks].map(bare), small: small.map(normalize) };
+    for (const topic in topics) translated[code][topic] = wordPattern(topics[topic]);
+}
+
+// The message without punctuation: "Nie, dziękuję!" -> "nie dziekuje"
+function bare(text) {
+    return normalize(text).replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+}
+const isOrder = (plain, language) => orderWords.test(plain) || Boolean(translated[language]?.order.test(plain));
+const isStock = (plain, language) => stockWords.test(plain) || Boolean(translated[language]?.stock.test(plain));
+const isGreeting = (plain, language) => greetingWords.test(plain) || Boolean(translated[language]?.hello.includes(bare(plain)));
+const isGoodbye = (plain, language) => goodbyeWords.test(plain) || Boolean(translated[language]?.thanks.includes(bare(plain)));
+
 // "korting op X", "discount on X", "Rabatt auf X", "remise sur X"
 const discountOn = /\b(?:korting|aanbieding|discount|rabatt|remise)\b.*?\b(?:op|on|auf|sur)\s+([^?!]+)/;
 
 export async function testReply(conversation, text, deps, understood = null) {
-    const words = t(conversation.language);
+    const { language } = conversation;
+    const words = t(language);
 
     // 1. Safety first, on every message, whatever the bot was waiting for
     const safety = checkMessage(text);
@@ -53,13 +73,13 @@ export async function testReply(conversation, text, deps, understood = null) {
     }
     if (conversation.state === 'product') {
         conversation.state = null;
-        if (!isNewQuestion(normalize(text))) return productAnswer(conversation, text, deps);
+        if (!isNewQuestion(normalize(text), language)) return productAnswer(conversation, text, deps);
     }
 
     // 4. A new question.
     // "Mijn bestelling annuleren / retourneren / de factuur van mijn bestelling" is about cancelling, returns or the
     // invoice, not about where the order is: those topics go first. Same for discounts and the small order surcharge.
-    const topicFirst = bestFaq(plain);
+    const topicFirst = bestFaq(plain, language);
     if (topicFirst?.id === 'discount') {
         // "Is er korting op kaliumchloride?": show that product; its card has the offer price
         const product = plain.match(discountOn)?.[1];
@@ -72,28 +92,28 @@ export async function testReply(conversation, text, deps, understood = null) {
         conversation.misunderstood = 0;
         return faqOrOffer(conversation, topicFirst, deps);
     }
-    if (orderWords.test(plain) || (findOrderNumber(text) && findEmail(text))) return startOrderLookup(conversation, text, deps);
+    if (isOrder(plain, language) || (findOrderNumber(text) && findEmail(text))) return startOrderLookup(conversation, text, deps);
 
-    if (stockWords.test(plain)) {
+    if (isStock(plain, language)) {
         // "Is ethanol op voorraad?" -> search "ethanol". "Wat is de voorraad van dit?" -> no product name: ask for it
-        const product = stripStockWords(plain);
+        const product = stripStockWords(plain, language);
         if (productWords(product).length > 0) return productAnswer(conversation, product, deps);
         conversation.state = 'product';
         return { text: words.askProduct };
     }
 
     // Just "hoi": Kasper introduces himself and shows the topics
-    if (greetingWords.test(plain)) {
+    if (isGreeting(plain, language)) {
         return { text: words.greeting, quickReplies: words.topics };
     }
 
     // "No, thanks" / "Thank you": friendly goodbye
-    if (goodbyeWords.test(plain)) {
+    if (isGoodbye(plain, language)) {
         conversation.state = null;
         return { text: words.goodbye };
     }
 
-    const entry = bestFaq(plain);
+    const entry = bestFaq(plain, language);
     if (entry) {
         conversation.misunderstood = 0;
         return faqOrOffer(conversation, entry, deps);
@@ -219,8 +239,8 @@ async function faqOrOffer(conversation, entry, deps) {
     }
     if (!offer) return finished(answer, words);
 
-    const language = entry.offerIntro[conversation.language] ? conversation.language : 'en';
-    const date = new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date(offer.endsAt));
+    const { language } = conversation;
+    const date = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(new Date(offer.endsAt));
     const more = offer.moreUrl ? `\n\n${entry.offerMore[language]} ${offer.moreUrl}` : '';
     return finished({ ...answer, text: entry.offerIntro[language](offer.maxPercent, date) + more, products: offer.products }, words);
 }
@@ -231,16 +251,22 @@ export function finished(answer, words) {
 }
 
 // "Is ethanol op voorraad?" -> "ethanol"
-function stripStockWords(plain) {
+function stripStockWords(plain, language) {
+    const own = translated[language];
+    if (own) {
+        const rest = plain.replace(new RegExp(`${own.stock.source}\\p{L}*`, 'gu'), ' ').replace(/[?!.,;:]/g, ' ');
+        return rest.split(/\s+/).filter((word) => !own.small.includes(word)).join(' ').trim();
+    }
     return plain.replace(stockWords, '').replace(/\b(is|zijn|het|de|dit|heb|hebben|jullie|you|have|do|is it|ist|est-ce que|avez-vous|nog|still|wieder|encore|\?)\b/g, '').replace(/[?!.]/g, '').trim();
 }
 
 // The FAQ entry with the most keyword hits, or null
-function bestFaq(plain) {
+function bestFaq(plain, language) {
     let best = null;
     let bestHits = 0;
     for (const entry of faq) {
-        const hits = entry.keywords.filter((keyword) => (keyword instanceof RegExp ? keyword.test(plain) : plain.includes(keyword))).length;
+        const own = translated[language]?.[entry.id]?.test(plain) ? 3 : 0; // a word in the customer's own language says most
+        const hits = own + entry.keywords.filter((keyword) => (keyword instanceof RegExp ? keyword.test(plain) : plain.includes(keyword))).length;
         if (hits > bestHits) {
             best = entry;
             bestHits = hits;
@@ -250,8 +276,8 @@ function bestFaq(plain) {
 }
 
 // A message that is clearly a new question, not an answer to "what is your order number / e-mail?"
-function isNewQuestion(plain) {
-    return stockWords.test(plain) || orderWords.test(plain) || greetingWords.test(plain) || goodbyeWords.test(plain) || Boolean(bestFaq(plain));
+function isNewQuestion(plain, language) {
+    return isStock(plain, language) || isOrder(plain, language) || isGreeting(plain, language) || isGoodbye(plain, language) || Boolean(bestFaq(plain, language));
 }
 
 function stopOrderLookup(conversation) {
@@ -272,7 +298,7 @@ async function continueOrderLookup(conversation, text, deps) {
     // Not an order number / e-mail address: maybe the customer asked something else in the meantime,
     // or gave a useless answer. Never keep asking forever.
     const notAnAnswer = (badText) => {
-        if (isNewQuestion(normalize(text))) {
+        if (isNewQuestion(normalize(text), conversation.language)) {
             stopOrderLookup(conversation);
             return null; // handled as a new question
         }
