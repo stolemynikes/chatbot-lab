@@ -4,7 +4,7 @@
 // custom.delivery_rules and custom.volume_tiers, the small-order surcharge), read on 2026-10-13.
 // When the shop changes something (phone hours, payment on account, surcharge...), change it here too.
 //
-// Returns: the return policy on laboratoriumdiscounter.nl. Invoices: the invoice app's customer account pages.
+// Returns: the return policy on laboratoriumdiscounter.nl. Invoices: the "Invoice" block on the order page in the customer account.
 // Languages without their own text use English.
 // `offerContact` shows the "ask our team" button; `openContactForm` opens the form right away.
 // `keywords` are matched in test mode (lowercase, without accents). A message about an order
@@ -44,8 +44,8 @@ export const faq = [
         id: 'invoice',
         keywords: ['factuur', 'facturen', 'invoice', 'rechnung', 'facture', 'btw', 'vat', 'bon', 'receipt', 'creditnota', 'credit note', 'creditfactuur'],
         answer: {
-            nl: 'Je factuur kun je downloaden in je account: klik op het account-icoon en kies "Facturen". Daar staan de facturen en creditnota\'s van al je bestellingen. Je vindt de factuur ook in de bestelling zelf ("Factuur downloaden (PDF)"), samen met een eventuele creditnota.\n\nMoet er iets op de factuur veranderen, zoals het adres of het btw-nummer? Stuur ons een bericht met je ordernummer, dan regelen we het. Zakelijke klanten kunnen in de winkelwagen tot twee extra e-mailadressen opgeven waar de factuur ook naartoe gaat.',
-            en: 'You can download your invoice in your account: click the account icon and choose "Invoices". There you will find the invoices and credit notes of all your orders. The invoice is also in the order itself ("Download invoice (PDF)"), together with any credit note.\n\nShould something on the invoice change, such as the address or the VAT number? Send us a message with your order number and we will take care of it. Business customers can enter up to two extra e-mail addresses in the cart that the invoice is also sent to.',
+            nl: 'Je factuur kun je downloaden bij je bestelling: klik op het account-icoon, ga naar "Bestellingen" en open de bestelling. Daar staat een blok "Invoice" waar je de factuur als PDF downloadt. Een eventuele creditnota staat daar ook.\n\nMoet er iets op de factuur veranderen, zoals het adres of het btw-nummer? Stuur ons een bericht met je ordernummer, dan regelen we het. Zakelijke klanten kunnen in de winkelwagen tot twee extra e-mailadressen opgeven waar de factuur ook naartoe gaat.',
+            en: 'You can download your invoice from your order: click the account icon, go to "Orders" and open the order. There you will find a section called "Invoice" where you can download the invoice as a PDF. Any credit note is there too.\n\nShould something on the invoice change, such as the address or the VAT number? Send us a message with your order number and we will take care of it. Business customers can enter up to two extra e-mail addresses in the cart that the invoice is also sent to.',
         },
         offerContact: true,
     },

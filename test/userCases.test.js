@@ -38,8 +38,8 @@ const cases = [
     // Vragen over retourneren: chemicaliën niet, andere artikelen alleen in overleg
     { question: 'Kan ik mijn bestelling retourneren?', form: form('faq', { faqTopic: 'returns' }), expect: (a) => { assert.match(a.text, /Chemicaliën kunnen helaas niet retour/); assert.equal(a.contactTopic, 'returns'); } },
 
-    // Vragen over mijn factuur: in het account onder "Facturen" en in de bestelling, met creditnota
-    { question: 'Waar vind ik de factuur van mijn bestelling?', form: form('faq', { faqTopic: 'invoice' }), expect: (a) => { assert.match(a.text, /"Facturen"/); assert.match(a.text, /creditnota/); } },
+    // Vragen over mijn factuur: alleen in de bestelling zelf (blok "Invoice"), met creditnota
+    { question: 'Waar vind ik de factuur van mijn bestelling?', form: form('faq', { faqTopic: 'invoice' }), expect: (a) => { assert.match(a.text, /"Bestellingen".*"Invoice"/); assert.doesNotMatch(a.text, /"Facturen"/); assert.match(a.text, /creditnota/); } },
 
     // Mijn bestelling annuleren: nooit zelf, altijd via het formulier
     { question: 'Ik wil mijn bestelling annuleren', form: form('faq', { faqTopic: 'cancel' }), expect: (a) => { assert.match(a.text, /kan ik niet zelf doen/); assert.equal(a.openContactForm, true); assert.equal(a.contactTopic, 'cancel'); } },
