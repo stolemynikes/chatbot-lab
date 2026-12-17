@@ -70,7 +70,7 @@ export default {
     },
     offerIntro: (percent, date) => `Igen, van havi akciónk: a kiválasztott termékekre akár ${percent}% kedvezményt kap. Az akció utolsó napja: ${date} A kedvezményt automatikusan levonjuk.\n\nA mennyiségi kedvezményes termékekre 2 darabtól 5%, 6 darabtól 10% kedvezményt kap. Ez a havi akcióval nem vonható össze: a kettő közül a magasabb érvényes.`,
     offerMore: 'Az összes akciós termék:',
-    more: 'Először jár nálunk? Iratkozzon fel a hírlevélre a kezdőlapunkon, és kap egy kódot, amellyel 5% kedvezmény jár az első, legalább 50 €-s rendelésére.\n\nNagy mennyiségnél árajánlatot is kérhet: küldjön nekünk üzenetet.',
+    more: 'Először jár nálunk? Iratkozzon fel a hírlevélre a kezdőlapunkon, és kap egy kódot, amellyel 5% kedvezmény jár az első, legalább 50 eurós rendelésére.\n\nNagy mennyiségnél árajánlatot is kérhet: küldjön nekünk üzenetet.',
     words: {
         hello: ['szia', 'sziasztok', 'helló', 'jó napot', 'jó reggelt', 'jó estét', 'üdv'],
         thanks: ['köszönöm', 'köszi', 'nagyon köszönöm', 'nem köszönöm', 'ennyi volt'],

@@ -3,7 +3,7 @@ export default {
     texts: {
         languageSwitched: 'U redu, nastavljamo na hrvatskom.',
         greeting: 'Dobar dan! Ja sam Kasper, chatbot trgovine Laboratoriumdiscounter. Kako vam mogu pomoći?',
-        followUp: 'Mogu li vam još nešto pomoći?',
+        followUp: 'Mogu li vam pomoći još s nečim?',
         noThanks: 'Ne, hvala',
         goodbye: 'Nema na čemu! Ugodan dan. Chat možete ponovno otvoriti u bilo kojem trenutku.',
         welcome: 'Dobar dan! Ja sam Kasper 👋 Odaberite temu ili napišite svoje pitanje.',
@@ -52,7 +52,7 @@ export default {
     live: {
         waiting: 'Pozvat ću nekoga iz tima. Pričekajte trenutak, odgovor ćete dobiti u ovom chatu.',
         joined: (name) => `${name} iz Laboratoriumdiscounter preuzima razgovor.`,
-        left: 'Naš mi je tim vratio razgovor. Mogu li vam još nešto pomoći?',
+        left: 'Naš mi je tim vratio razgovor. Mogu li vam pomoći još s nečim?',
         none: 'Nažalost, trenutačno nitko iz tima nije dostupan. Ostavite pitanje u obrascu i odgovorit ćemo e-poštom što prije.',
     },
     faq: {

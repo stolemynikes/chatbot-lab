@@ -1,7 +1,7 @@
 // Slovenian. Every language file has the same parts, see languages/index.js
 export default {
     texts: {
-        languageSwitched: 'Velja, nadaljujva v slovenščini.',
+        languageSwitched: 'Velja, nadaljujmo v slovenščini.',
         greeting: 'Pozdravljeni! Sem Kasper, klepetalni robot trgovine Laboratoriumdiscounter. Kako vam lahko pomagam?',
         followUp: 'Vam lahko pomagam še s čim?',
         noThanks: 'Ne, hvala',

@@ -22,11 +22,11 @@ export default {
         orderNotFound: 'Nie mogę znaleźć zamówienia o tym numerze i adresie e-mail. Sprawdź oba i spróbuj ponownie.',
         tooManyLookups: 'Nie mogę znaleźć tego zamówienia. Wyślij nam wiadomość, a to sprawdzimy.',
         lookupError: 'W tej chwili nie mogę pobrać zamówienia. Spróbuj później lub wyślij nam wiadomość.',
-        askProduct: 'O który produkt chodzi? Wpisz nazwę, numer artykułu lub numer CAS, a go wyszukam.',
+        askProduct: 'O który produkt chodzi? Wpisz nazwę, numer artykułu lub numer CAS, a ja go wyszukam.',
         productNone: 'Nie znaleziono produktu o tej nazwie. Spróbuj innego hasła lub przejrzyj sklep.',
         productIntro: 'Oto co udało się znaleźć:',
         splitQuestion:
-            'Nie wszystkie produkty z zamówienia są dostępne. Czy mamy wysłać teraz to, co jest, a resztę później? Czy wolisz poczekać, aż wszystko będzie dostępne?',
+            'Nie wszystkie produkty z zamówienia są dostępne. Czy mamy wysłać teraz to, co jest, a resztę później? A może wolisz poczekać, aż wszystko będzie dostępne?',
         splitNow: 'Wyślijcie teraz to, co jest dostępne',
         splitWait: 'Wyślijcie wszystko razem',
         splitSavedNow: 'Zapisano: wyślemy jak najszybciej to, co jest dostępne, a resztę po jej nadejściu. Jeśli wiąże się to z dodatkowymi kosztami, najpierw się skontaktujemy.',

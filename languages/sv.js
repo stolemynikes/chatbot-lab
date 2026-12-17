@@ -44,7 +44,7 @@ export default {
             unfulfilled: 'förbereds för leverans',
             partially_fulfilled: 'har skickats delvis',
             fulfilled: 'har skickats',
-            cancelled: 'har avbrutits',
+            cancelled: 'har annullerats',
             on_hold: 'är tillfälligt pausad',
         },
         orderLine: (name, status) => `Din beställning ${name} ${status}.`,
