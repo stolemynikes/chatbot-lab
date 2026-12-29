@@ -27,6 +27,7 @@ export function contactSubject(conversation, answer) {
 export function createChatRoute({ conversations, reply, settings, sendContactRequest, onStart = () => {}, onAnswer = () => {}, live = null }) {
     const router = express.Router();
     const lookupBrake = visitorBrake({ max: 10, minutes: 60, label: 'Order lookups blocked' });
+    const claudeBrake = visitorBrake({ max: 100, minutes: 60, label: 'Claude questions limited' });
     const contactBrake = visitorBrake({ max: 5, minutes: 60, label: 'Contact requests blocked' });
 
     router.use(express.json({ limit: '10kb' }));
@@ -82,6 +83,11 @@ export function createChatRoute({ conversations, reply, settings, sendContactReq
             limits: settings.limits,
             lookupAllowed: () => lookupBrake.allowed(key),
             lookupFailed: () => lookupBrake.count(key),
+            claudeAllowed: () => {
+                const allowed = claudeBrake.allowed(key);
+                if (allowed) claudeBrake.count(key);
+                return allowed;
+            },
         };
 
         try {

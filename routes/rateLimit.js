@@ -9,7 +9,18 @@ export function setTrustCloudflare(trust) {
 }
 
 export function visitorKey(req) {
-    return (trustCloudflare && req.get('cf-connecting-ip')) || req.ip;
+    return network((trustCloudflare && req.get('cf-connecting-ip')) || req.ip);
+}
+
+// One IPv6 connection has billions of addresses (a /64): only the first four groups count as the visitor,
+// otherwise a new address for every request gets around the brakes
+function network(ip) {
+    if (!String(ip).includes(':') || String(ip).includes('.')) return ip; // IPv4, also written as ::ffff:1.2.3.4
+    const [start, end] = String(ip).toLowerCase().split('::');
+    const groups = start ? start.split(':') : [];
+    const last = end ? end.split(':') : [];
+    if (end !== undefined) while (groups.length + last.length < 8) groups.push('0');
+    return [...groups, ...last].slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':');
 }
 
 // A simple brake: at most `max` requests per `minutes` per visitor (IP address).

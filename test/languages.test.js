@@ -35,7 +35,7 @@ test('every language is complete', () => {
             assert.ok(entry.answer[code], `${code} ${entry.id}`);
             // The same numbers in every language: amounts, percentages, phone number, days
             const numbers = (text) => (text.replace(/\b09h/g, '09:').match(/\d+/g) || []).map(Number).sort((a, b) => a - b).join(' ');
-            if (['surcharge', 'shipping', 'human', 'discount', 'business'].includes(entry.id)) assert.equal(numbers(entry.answer[code]), numbers(entry.answer.en), `${code} ${entry.id}`);
+            if (['surcharge', 'shipping', 'human', 'discount', 'business', 'packaging'].includes(entry.id)) assert.equal(numbers(entry.answer[code]), numbers(entry.answer.en), `${code} ${entry.id}`);
         }
         const discount = faq.find((entry) => entry.id === 'discount');
         assert.match(discount.offerIntro[code](25, '31 X'), /25[\s\S]*31 X|31 X[\s\S]*25/, code);

@@ -13,7 +13,8 @@ export function createClaudeReply({ apiKey, model }) {
         if (!checkMessage(text).allowed) return testReply(conversation, text, deps);
 
         const waitingFor = { orderNumber: 'an order number', email: 'the e-mail address of the order', product: 'a product name' }[conversation.state];
-        const understood = await interpret(text, { apiKey, model, waitingFor });
+        // Too many questions from one visitor: keywords only, so nobody can run up the Claude bill
+        const understood = deps.claudeAllowed?.() === false ? null : await interpret(text, { apiKey, model, waitingFor });
         if (!understood) console.log('Claude not available, answering with keywords');
 
         // The customer writes in another language: Kasper switches to it. Languages without fixed texts

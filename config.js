@@ -54,6 +54,8 @@ export const shopify = {
     // A product counts as own brand when it has this tag OR this vendor.
     houseBrandTag: env('HOUSE_BRAND_TAG', 'Huismerk'),
     houseBrandVendor: env('HOUSE_BRAND_VENDOR', 'Laboratoriumdiscounter'),
+    // The translated product names, fetched once a week (see shopify/productNames.js)
+    namesDir: env('NAMES_DIR', './data/names'),
 };
 export const useFakeShopify = !shopify.clientId;
 

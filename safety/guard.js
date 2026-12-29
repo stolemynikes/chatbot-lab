@@ -117,7 +117,7 @@ const rules = {
 // Words that make a "chemical" rule match harmless in a shop context ("can I combine two orders", "mix-up in my order").
 // Only applies to the chemical category, never to harm, emergency or selfHarm.
 const shopContext =
-    /\b(bestelling(en)?|order(s)?|pakket(je)?|package|parcel|zending|shipment|levering|delivery|verzend\w*|shipping|factu(u)?r(en)?|invoice|rekening|bill|betaling|payment|retour\w*|return\w*|refund|account|wachtwoord|password|adres|address|kortingscode|discount|coupon)\b/;
+    /\b((physical|web|online) ?(store|shop)|bestelling(en)?|order(s)?|pakket(je)?|package|parcel|zending|shipment|levering|delivery|verzend\w*|shipping|factu(u)?r(en)?|invoice|rekening|bill|betaling|payment|retour\w*|return\w*|refund|account|wachtwoord|password|adres|address|kortingscode|discount|coupon)\b/;
 const shopSafeChemicalWords = /\b(combine(ren|r)?|samenvoegen|mix-?up|mixed up|door elkaar|opslaan|store|bewaren|verzendkosten|consument|consumer)\b/g;
 
 // Makes one pattern from a list of words in languages/*.js (see languages/index.js). \b only knows Latin letters,

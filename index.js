@@ -7,6 +7,7 @@ import { adminRoute } from './routes/adminRoute.js';
 import { createStats } from './admin/stats.js';
 import { onClaudeUsage } from './chat/interpreter.js';
 import { createWidgetAddress } from './shopify/widgetAddress.js';
+import { keepNamesFresh } from './shopify/productNames.js';
 
 // Everything Kasper writes to the console also goes to the logbook of the NAS admin panel (data/logs, 30 days)
 const logBook = createLogBook({ translate: translateLine });
@@ -113,6 +114,9 @@ app.use(
         onAnswer: countAnswer,
     }),
 );
+
+// The product names in the other languages, fetched once a week
+if (!useFakeShopify) keepNamesFresh(shopify);
 
 // The chat address in the shop: checked at the start and every 5 minutes, written only when it changed
 const widgetAddress = PUBLISH_WIDGET_URL && !useFakeShopify ? createWidgetAddress({ shopify, tunnelInfoUrl: TUNNEL_INFO_URL }) : null;

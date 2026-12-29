@@ -1,5 +1,6 @@
 import { adminGraphql } from './shopifyClient.js';
 import { fakeOrders, fakeProducts, fakeDeliveryRules, fakeOffer } from './fixtures.js';
+import { findByName, translatedTitles } from './productNames.js';
 import { getDeliveryRules, bulkHandlesNeeded, fetchBulkStock, productStock, productDelivery } from './delivery.js';
 
 // Order numbers look like LD1004 (letters + digits). Customers may also type "#LD1004", "ld 1004" or just "1004".
@@ -124,7 +125,7 @@ function safeUrl(url) {
 }
 
 const PRODUCT_FIELDS = `
-                title handle status vendor tags
+                id title handle status vendor tags
                 offerPercent: metafield(namespace: "kortingen", key: "korting") { value }
                 deliveryGroup: metafield(namespace: "custom", key: "delivery_group") { value }
                 refillFrom: metafield(namespace: "custom", key: "refill_from") { value }
@@ -226,8 +227,10 @@ export function productWords(text) {
 
 // Searches products by name.
 // country: the visitor's country (e.g. "NL"), for the delivery time
+// language: the customer's language, for the translated product names
+// loose: also accept other word endings in those names (only when the customer clearly asks for a product)
 // titleOnly: only search product titles (plus CAS and article numbers), for text we are not sure is a product
-export async function findProducts(settings, { text, useFake, country = 'NL', titleOnly = false }) {
+export async function findProducts(settings, { text, useFake, country = 'NL', language = 'nl', titleOnly = false, loose = false }) {
     const words = productWords(text);
     if (words.length === 0) return [];
 
@@ -239,14 +242,20 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
     //      only for numbers, otherwise "probeer m te breken" finds every product that mentions "breken"
     const joined = words.join('');
     const fullText = !titleOnly || words.some((word) => /\d/.test(word));
+    const dutch = [words.length > 1 ? `title:${joined}*` : null, words.map((word) => `title:${word}*`).join(' ')];
+    // Before step 3: the translated names. The customer's own language goes first; English and German
+    // for everybody, because chemicals are often asked for in those languages
+    const byName = (code, options) => () => findByName(settings.namesDir, code, words.join(' '), options);
+    const others = ['en', 'de'].filter((code) => code !== language).map((code) => byName(code));
     const searches = [
-        words.length > 1 ? `title:${joined}*` : null,
-        words.map((word) => `title:${word}*`).join(' '),
+        ...(language === 'nl' ? [...dutch, ...others] : [byName(language), ...dutch, ...others]),
+        loose && language !== 'nl' ? byName(language, { loose }) : null,
         fullText ? words.join(' ') : null,
     ].filter(Boolean);
 
     let products = [];
     let offer = null;
+    let foundIds = null; // found by a translated name: these are already in the right order
     if (useFake) {
         offer = activeOffer(fakeOffer);
         products = fakeProducts.filter((product) => {
@@ -254,7 +263,10 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
             return title.replace(/\s/g, '').includes(joined) || words.every((word) => title.includes(word));
         });
     } else {
-        for (const search of searches) {
+        for (let search of searches) {
+            foundIds = typeof search === 'function' ? await search() : null;
+            if (foundIds?.length === 0) continue;
+            if (foundIds) search = `(${foundIds.map((id) => `id:${id}`).join(' OR ')})`;
             const data = await adminGraphql(settings, PRODUCT_QUERY, { query: `status:active ${search}` });
             products = data.products.nodes;
             offer = activeOffer(data.shop.offer);
@@ -262,7 +274,7 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
 
             // Own brand always first: also search only the own brand, so it is found even when
             // Shopify puts it below the first 10 results
-            const brand = houseBrandFilter(settings);
+            const brand = foundIds ? '' : houseBrandFilter(settings);
             if (brand) {
                 const own = await adminGraphql(settings, PRODUCT_QUERY, { query: `status:active ${search} ${brand}` });
                 const seen = new Set(products.map((product) => product.handle));
@@ -282,17 +294,23 @@ export async function findProducts(settings, { text, useFake, country = 'NL', ti
 
     // Own brand first, then the best match: titles that contain what the customer typed (spaces ignored)
     const score = (product) => {
+        if (foundIds?.length > 0) return -foundIds.indexOf(shortId(product));
         const compact = product.title.toLowerCase().replace(/\s/g, '');
         return (isHouseBrand(settings, product) ? 10 : 0) + (compact.startsWith(joined) ? 2 : 0) + (compact.includes(joined) ? 1 : 0);
     };
     products = [...products].sort((a, b) => score(b) - score(a)).slice(0, 5);
-    return productCards(settings, products, { useFake, country, offer });
+    return productCards(settings, products, { useFake, country, language, offer });
+}
+
+// "gid://shopify/Product/123" -> "123"
+function shortId(product) {
+    return String(product.id || '').split('/').pop();
 }
 
 // The products of the running monthly offer, as product cards (at most 5).
 // Returns { endsAt, maxPercent, products, moreUrl } or null when there is no offer now.
 // moreUrl: the page with all offer products, only when there are more than the cards show
-export async function findOffer(settings, { useFake, country = 'NL' }) {
+export async function findOffer(settings, { useFake, country = 'NL', language = 'nl' }) {
     const shop = useFake
         ? { offer: fakeOffer, offerProducts: { references: { nodes: fakeProducts.filter((product) => product.offerPercent) } } }
         : (await adminGraphql(settings, OFFER_QUERY)).shop;
@@ -302,13 +320,16 @@ export async function findOffer(settings, { useFake, country = 'NL' }) {
     return {
         endsAt: offer.endsAt,
         maxPercent: offer.maxPercent,
-        products: await productCards(settings, products, { useFake, country, offer }),
+        products: await productCards(settings, products, { useFake, country, language, offer }),
         moreUrl: settings.shopUrl && offer.count > products.length ? `${settings.shopUrl.replace(/\/$/, '')}/collections/actie-van-de-maand` : null,
     };
 }
 
 // What the widget needs for each product card
-async function productCards(settings, products, { useFake, country, offer }) {
+async function productCards(settings, products, { useFake, country, language, offer }) {
+    // The name in the customer's language, when there is a translation
+    const titles = useFake ? new Map() : await translatedTitles(settings.namesDir, language, products.map(shortId));
+
     // Stock label and delivery time, calculated exactly like the website does
     let rules = null;
     let bulkStock = {};
@@ -331,7 +352,7 @@ async function productCards(settings, products, { useFake, country, offer }) {
     };
 
     return products.map((product) => ({
-        title: product.title,
+        title: titles.get(shortId(product)) || product.title,
         houseBrand: isHouseBrand(settings, product),
         stock: productStock(product, bulkStock), // in / prod / avail / out / null
         inStock: productStock(product) === 'in',

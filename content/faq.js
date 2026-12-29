@@ -4,7 +4,8 @@
 // custom.delivery_rules and custom.volume_tiers, the small-order surcharge), read on 2026-10-13.
 // When the shop changes something (phone hours, payment on account, surcharge...), change it here too.
 //
-// Returns: the return policy on laboratoriumdiscounter.nl. Invoices: the "Invoice" block on the order page in the customer account.
+// Returns: the return policy on laboratoriumdiscounter.nl. Invoices: "Facturen" on the shop's own account page.
+// Prices, private customers, collecting, incomplete orders, packaging, label, manual and warranty: the FAQ page of the shop (2026-12-29).
 // Dutch and English are here, the other languages in the folder languages/. Change an answer? Change it there too.
 // `offerContact` shows the "ask our team" button; `openContactForm` opens the form right away.
 // `keywords` are matched in test mode (lowercase, without accents); a regex where a plain word would match too much
@@ -53,11 +54,20 @@ export const faq = [
         openContactForm: true,
     },
     {
+        id: 'prices',
+        // Before "invoice": "zijn de prijzen inclusief btw?" is about the prices, "btw" alone about the invoice
+        keywords: [/\b(incl\w*|excl\w*|with|without|met|zonder|inkl\w*|ohne|avec|sans|hors)\b.*\b(btw|vat|tax|taxes|mwst|tva)\b/, /\b(prijs|prijzen|prices?|preise?|prix)\b.*\b(btw|vat|tax|taxes|mwst|tva)\b/],
+        answer: {
+            nl: 'Met de btw-schakelaar op de website kies je of je prijzen inclusief of exclusief btw ziet. Bij het afrekenen zie je het eindbedrag en de btw voordat je betaalt.',
+            en: 'With the VAT switch on the website you choose whether you see prices including or excluding VAT. At checkout you see the final amount and the VAT before you pay.',
+        },
+    },
+    {
         id: 'invoice',
         keywords: ['factuur', 'facturen', 'invoice', 'rechnung', 'facture', 'btw', 'vat', /\b(kassa)?bon(netje)?\b/, 'receipt', 'creditnota', 'credit note', 'creditfactuur'],
         answer: {
-            nl: 'Je factuur kun je downloaden bij je bestelling: klik op het account-icoon, ga naar "Bestellingen" en open de bestelling. Daar staat een blok "Invoice" waar je de factuur als PDF downloadt. Een eventuele creditnota staat daar ook.\n\nMoet er iets op de factuur veranderen, zoals het adres of het btw-nummer? Stuur ons een bericht met je ordernummer, dan regelen we het. Zakelijke klanten kunnen in de winkelwagen tot twee extra e-mailadressen opgeven waar de factuur ook naartoe gaat.',
-            en: 'You can download your invoice from your order: click the account icon, go to "Orders" and open the order. There you will find a section called "Invoice" where you can download the invoice as a PDF. Any credit note is there too.\n\nShould something on the invoice change, such as the address or the VAT number? Send us a message with your order number and we will take care of it. Business customers can enter up to two extra e-mail addresses in the cart that the invoice is also sent to.',
+            nl: 'Je facturen staan in je account: klik op het account-icoon en kies "Facturen". Daar download je ze als PDF. Een eventuele creditnota staat daar ook.\n\nMoet er iets op de factuur veranderen, zoals het adres of het btw-nummer? Stuur ons een bericht met je ordernummer, dan regelen we het. Zakelijke klanten kunnen in de winkelwagen tot twee extra e-mailadressen opgeven waar de factuur ook naartoe gaat.',
+            en: 'You can find your invoices in your account: click the account icon and choose "Invoices". There you can download them as a PDF. Any credit note is there too.\n\nShould something on the invoice change, such as the address or the VAT number? Send us a message with your order number and we will take care of it. Business customers can enter up to two extra e-mail addresses in the cart that the invoice is also sent to.',
         },
         offerContact: true,
     },
@@ -88,7 +98,7 @@ export const faq = [
     },
     {
         id: 'business',
-        keywords: ['zakelijk', 'bedrijf', 'b2b', 'offerte', 'quote', 'grote hoeveelheid', 'bulk', 'business', 'company', 'firma', /(?<!im )\bangebot\b/, 'devis', 'entreprise', 'particulier', 'consument', 'private', 'afnemersverklaring', 'precursor'],
+        keywords: ['zakelijk', 'bedrijf', 'b2b', 'offerte', 'quote', 'grote hoeveelheid', 'bulk', 'business', 'company', 'firma', /(?<!im )\bangebot\b/, 'devis', 'entreprise', 'afnemersverklaring'],
         answer: {
             nl: 'Bedrijven en instellingen kunnen een zakelijk account aanmaken. Sommige artikelen leveren wij alleen aan zakelijke klanten, zoals bepaalde precursoren voor explosieven (Verordening (EU) 2019/1148); voor sommige drugsprecursoren is vóór levering een afnemersverklaring nodig. Op de productpagina staat dan een melding.\n\nZakelijke klanten kunnen na hun eerste bestelling op rekening bestellen (betalen binnen 30 dagen). Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting; dat telt op over alle producten met staffelkorting in je winkelwagen. Veel artikelen tegelijk bestellen kan met Snelbestellen: artikelnummers invullen, een lijst plakken of een Excel-bestand uploaden.\n\nVoor een offerte of grote hoeveelheden: stuur ons een bericht.',
             en: 'Companies and institutions can create a business account. Some items are supplied to business customers only, such as certain explosives precursors (Regulation (EU) 2019/1148); some drug precursors require a customer declaration before delivery. The product page then shows a notice.\n\nBusiness customers can order on account after their first order (payment within 30 days). Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces, counted across all volume-discount products in your cart. To order many items at once, use Quick order: enter article numbers, paste a list or upload an Excel file.\n\nFor a quote or large quantities: send us a message.',
@@ -113,6 +123,68 @@ export const faq = [
         answer: {
             nl: 'Op producten met staffelkorting krijg je vanaf 2 stuks 5% en vanaf 6 stuks 10% korting. Dat telt op over alle producten met staffelkorting in je winkelwagen, en de korting wordt automatisch verrekend. Op de productpagina zie je of een product staffelkorting heeft.',
             en: 'Products with volume discount get 5% off from 2 pieces and 10% off from 6 pieces. This counts across all volume-discount products in your cart, and the discount is applied automatically. The product page shows whether a product has volume discount.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'restricted',
+        keywords: ['particulier', 'consument', 'private', 'privatperson', 'precursor', 'eindgebruiker', 'end user', 'end-user', 'endverbleib', 'utilisateur final', /\b(niet|geen)\b.*\b(kopen|bestellen)\b/, /\b(can'?t|cannot|can not|not able to|unable to)\b.*\b(buy|order|purchase)\b/],
+        answer: {
+            nl: 'Ook als particulier kun je bij ons bestellen. Sommige producten verkopen wij alleen aan geregistreerde bedrijven, zoals precursoren en zeer giftige stoffen. Op de productpagina staat dan een melding en je kunt het product niet in de winkelwagen leggen.\n\nVoor sommige geregistreerde chemicaliën vragen wij een eindgebruikersverklaring. Daarmee bevestig je dat je de stof volgens de regels gebruikt.',
+            en: 'Private customers can order from us too. We sell some products to registered companies only, such as precursors and very toxic substances. The product page then shows a notice and you cannot add the product to the cart.\n\nFor some regulated chemicals we ask for an end-user declaration. With it you confirm that you use the substance according to the rules.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'pickup',
+        keywords: ['afhalen', 'ophalen', 'afhaal', 'fysieke winkel', 'showroom', 'contant', 'langskomen', 'pick up', 'pickup', 'pick-up', 'collect my', 'physical store', 'physical shop', 'cash', 'abholen', 'abholung', 'ladengeschaft', 'barzahlung', 'magasin physique', 'retirer', 'especes'],
+        answer: {
+            nl: 'Wij hebben geen winkel of afhaalpunt, en contant betalen bij levering kan niet. Bestellen kan via de website of met een bestelbon per e-mail naar info@laboratoriumdiscounter.nl.',
+            en: 'We have no physical shop or pick-up point, and paying cash on delivery is not possible. You can order on the website or with a purchase order by e-mail to info@laboratoriumdiscounter.nl.',
+        },
+    },
+    {
+        id: 'incomplete',
+        keywords: ['niet compleet', 'incompleet', 'onvolledig', 'ontbreekt', 'ontbreken', 'niet alles ontvangen', 'incomplete', 'not complete', /\bmissing (an? )?(items?|products?|something|parts?|from)\b/, /\b(items?|products?|something) (is |are )?missing\b/, 'unvollstandig', 'fehlt', 'incomplet', 'manque'],
+        answer: {
+            nl: 'Soms versturen wij een bestelling in delen: wat op voorraad is komt eerst, de rest volgt zodra het binnen is. De nalevering kost je niets extra.\n\nMis je toch iets? Stuur ons een bericht met je ordernummer.',
+            en: 'Sometimes we ship an order in parts: what is in stock comes first, the rest follows as soon as it arrives. The second delivery costs you nothing extra.\n\nIs something still missing? Send us a message with your order number.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'packaging',
+        keywords: ['andere verpakking', 'ander formaat', 'verpakking', 'different packaging', 'other packaging', 'packaging', 'andere verpackung', 'verpackung', 'emballage', 'conditionnement'],
+        answer: {
+            nl: 'Is de bestelde verpakking niet leverbaar, dan sturen wij soms dezelfde hoeveelheid in een andere verpakking, bijvoorbeeld 2 × 500 ml in plaats van 1 liter. Een eventueel prijsverschil betalen wij. De verpakking kan er ook anders uitzien dan op de foto.\n\nKlopt er iets niet? Stuur ons een bericht met je ordernummer.',
+            en: 'If the packaging you ordered is not available, we sometimes send the same quantity in different packaging, for example 2 × 500 ml instead of 1 litre. We cover any price difference. The packaging can also look different from the photo.\n\nIs something not right? Send us a message with your order number.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'label',
+        keywords: ['etiket', 'andere naam', 'andere productnaam', 'ander productnaam', 'op de label', 'op het label', 'on the label', 'different name', 'other name', 'etikett', 'anderer name', 'etiquette', 'autre nom'],
+        answer: {
+            nl: 'Chemische stoffen hebben vaak meerdere namen, en op het etiket staat soms de Engelse naam. Vergelijk het CAS-nummer op het etiket met dat op de productpagina: is het gelijk, dan heb je de juiste stof.\n\nIs het anders? Gebruik het product niet en stuur ons een bericht met een foto.',
+            en: 'Chemical substances often have several names, and the label sometimes shows the English name. Compare the CAS number on the label with the one on the product page: if it is the same, you have the right substance.\n\nIs it different? Do not use the product and send us a message with a photo.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'manual',
+        keywords: ['handleiding', 'gebruiksaanwijzing', 'user manual', 'manual', 'anleitung', 'handbuch', "mode d'emploi"],
+        answer: {
+            nl: 'Bij apparatuur en ander labmateriaal zit de handleiding meestal in de doos. Niet gevonden? Stuur ons een bericht met de productnaam, dan helpen we je verder.\n\nVoor chemicaliën is er meestal geen handleiding; lees daarvoor het veiligheidsinformatieblad op de productpagina.',
+            en: 'For equipment and other lab supplies the manual is usually in the box. Can\'t find it? Send us a message with the product name and we will help you.\n\nFor chemicals there is usually no manual; read the safety data sheet on the product page instead.',
+        },
+        offerContact: true,
+    },
+    {
+        id: 'warranty',
+        keywords: ['garantie', 'warranty', 'guarantee', 'gewahrleistung', 'defect', 'defekt', 'defectueux'],
+        answer: {
+            nl: 'Voor labmateriaal en apparatuur geldt de wettelijke garantie. Is een product bij ontvangst defect of voldoet het niet aan wat je mag verwachten, dan heb je recht op reparatie, vervanging of terugbetaling.\n\nVoor chemicaliën staan wij in voor de specificaties zolang het product ongeopend en goed bewaard is.',
+            en: 'The legal warranty applies to lab supplies and equipment. If a product is defective on arrival or does not meet what you may reasonably expect, you are entitled to repair, replacement or a refund.\n\nFor chemicals we guarantee the specifications as long as the product is unopened and stored properly.',
         },
         offerContact: true,
     },

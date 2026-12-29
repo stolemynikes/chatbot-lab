@@ -40,6 +40,26 @@ const isStock = (plain, language) => stockWords.test(plain) || Boolean(translate
 const isGreeting = (plain, language) => greetingWords.test(plain) || Boolean(translated[language]?.hello.includes(bare(plain)));
 const isGoodbye = (plain, language) => goodbyeWords.test(plain) || Boolean(translated[language]?.thanks.includes(bare(plain)));
 
+// "Do you sell ...", "I am looking for ..." in the languages of the website
+const askWords = wordPattern(
+    [
+        'verkopen (jullie|julie|jij|u)', 'verkoop (je|jij|u)', 'hebben (jullie|julie)', 'heb (je|jij)', 'heeft u', 'ik zoek', 'op zoek naar', 'ik wil( graag)?',
+        'do (you|u) (guys )?(sell|have|carry|stock|offer)', 'can i (buy|order|get)', 'looking for', 'i (need|want)( to (buy|order))?',
+        '(haben|verkaufen|führen) sie', '(habt|verkauft) ihr', '(suche|suchen|brauche|brauchen)( ich| wir)?',
+        '(avez|vendez)[- ]vous', 'vous (avez|vendez)', '(cherche|cherchons|recherche)',
+        'tienen', 'tenéis', 'venden', 'vendéis', 'busco', 'buscamos', 'buscando', 'necesito',
+        'avete', 'vendete', 'cerco', 'cerchiamo', 'cercando',
+        'têm', 'vendem', 'procuro', 'à procura de', 'preciso de',
+        '(har|sælger|säljer) (i|ni)', '(leder|letar) efter', 'söker', 'søger',
+        'onko teillä', 'myyttekö', 'etsin', 'tarvitsen', '(kas )?teil on', '(kas )?te müüte', 'kas müüte', 'otsin', 'vajan',
+        'macie', 'sprzedajecie', 'mają państwo', 'szukam', 'potrzebuję', 'máte', 'prodáváte', 'predávate', 'hledám', 'hľadám', 'potřebuji', 'potrebujem',
+        '(ali )?(imate|prodajate|prodajete)( li)?', 'iščem', 'tražim', 'trebam',
+        'van önöknek', 'árulnak', 'forgalmaznak', 'kapható', 'keresek', 'keresem', 'aveți', 'vindeți', 'caut', 'am nevoie de',
+        '(имате|продавате)( ли)?', 'търся', 'трябва ми', 'έχετε', 'πουλάτε', 'ψάχνω', 'χρειάζομαι',
+    ].map((word) => `${word}.`),
+);
+const askExtra = /\b(te koop|kopen|bestellen|for sale|buy|order|zu verkaufen|kaufen|etwas|einen|einem|einer|auch|acheter|comprar|comprare)\b/g;
+
 // "korting op X", "discount on X", "Rabatt auf X", "remise sur X"
 const discountOn = /\b(?:korting|aanbieding|discount|rabatt|remise)\b.*?\b(?:op|on|auf|sur)\s+([^?!]+)/;
 
@@ -88,7 +108,7 @@ export async function testReply(conversation, text, deps, understood = null) {
             if (answer.products) return answer;
         }
     }
-    if (topicFirst && ['cancel', 'returns', 'invoice', 'discount', 'surcharge'].includes(topicFirst.id)) {
+    if (topicFirst && ['cancel', 'returns', 'invoice', 'discount', 'surcharge', 'pickup', 'incomplete', 'packaging', 'label'].includes(topicFirst.id)) {
         conversation.misunderstood = 0;
         return faqOrOffer(conversation, topicFirst, deps);
     }
@@ -119,15 +139,30 @@ export async function testReply(conversation, text, deps, understood = null) {
         return faqOrOffer(conversation, entry, deps);
     }
 
-    // 5. Only a product name ("Kaliumchloride", "ethanol 96%"): show that product
+    // 5. "Verkopen jullie zoutzuur?", "Do you sell potassium chloride?", "Haben Sie Salzsäure?": show that product
+    const asked = askedProduct(plain, language);
+    if (asked && productWords(asked).length > 0) {
+        const answer = await productAnswer(conversation, asked, deps, null, { titleOnly: true, loose: true });
+        if (answer.products) return answer;
+    }
+
+    // 6. Only a product name ("Kaliumchloride", "ethanol 96%"): show that product
     if (looksLikeProductName(text)) {
         // Not sure this is a product, so only product titles count
         const answer = await productAnswer(conversation, text, deps, null, { titleOnly: true });
         if (answer.products) return answer;
     }
 
-    // 6. Not understood
+    // 7. Not understood
     return notUnderstood(conversation);
+}
+
+// "Do you sell potassium chloride?" -> "potassium chloride". Null when the customer does not ask for something
+function askedProduct(plain, language) {
+    if (!askWords.test(plain)) return null;
+    const small = translated[language]?.small || [];
+    const rest = plain.replace(askWords, ' ').replace(askExtra, ' ').replace(/[?!.,;:](?=\s|$)/g, ' ');
+    return rest.split(/\s+/).filter((word) => !small.includes(word)).join(' ').trim();
 }
 
 // A short message with at most 3 words that can be part of a product name, and no question about anything else
@@ -233,7 +268,7 @@ async function faqOrOffer(conversation, entry, deps) {
     if (entry.id !== 'discount') return finished(answer, words);
     let offer = null;
     try {
-        offer = await findOffer(deps.shopify, { useFake: deps.useFakeShopify, country: conversation.country });
+        offer = await findOffer(deps.shopify, { useFake: deps.useFakeShopify, country: conversation.country, language: conversation.language });
     } catch (error) {
         console.log(`Monthly offer not available: ${error.message}`); // the volume discount answer still works
     }
@@ -330,6 +365,8 @@ async function continueOrderLookup(conversation, text, deps) {
         return { text: words.tooManyLookups, contactOffer: true, contactTopic: 'order' };
     }
 
+    // Counted before the search: many requests at the same moment cannot slip through together
+    deps.lookupFailed();
     let order;
     try {
         order = await findOrder(deps.shopify, { orderNumber: orderName, email, useFake: deps.useFakeShopify });
@@ -340,7 +377,6 @@ async function continueOrderLookup(conversation, text, deps) {
 
     if (!order) {
         conversation.failedLookups += 1;
-        deps.lookupFailed();
         if (conversation.failedLookups >= deps.limits.maxOrderLookupFailures) return { text: words.tooManyLookups, contactOffer: true, contactTopic: 'order' };
         conversation.state = 'orderNumber';
         return { text: `${words.orderNotFound} ${words.askOrderNumber}` };
@@ -388,13 +424,13 @@ function orderCard(order) {
     };
 }
 
-async function productAnswer(conversation, text, deps, fallbackText = null, { titleOnly = false } = {}) {
+async function productAnswer(conversation, text, deps, fallbackText = null, { titleOnly = false, loose = !titleOnly } = {}) {
     const words = t(conversation.language);
     let products;
     try {
-        products = await findProducts(deps.shopify, { text, useFake: deps.useFakeShopify, country: conversation.country, titleOnly });
+        products = await findProducts(deps.shopify, { text, useFake: deps.useFakeShopify, country: conversation.country, language: conversation.language, titleOnly, loose });
         if (products.length === 0 && fallbackText && fallbackText !== text) {
-            products = await findProducts(deps.shopify, { text: stripStockWords(normalize(fallbackText)), useFake: deps.useFakeShopify, country: conversation.country });
+            products = await findProducts(deps.shopify, { text: stripStockWords(normalize(fallbackText)), useFake: deps.useFakeShopify, country: conversation.country, language: conversation.language });
         }
     } catch (error) {
         console.log(`Product search failed: ${error.message}`);

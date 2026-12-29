@@ -5,6 +5,7 @@ import { Conversations } from '../chat/conversations.js';
 import { testReply } from '../chat/testBrain.js';
 import { contactSubject } from '../routes/chatRoute.js';
 import { activeOffer } from '../shopify/orders.js';
+import { faq } from '../content/faq.js';
 
 // The owner's user cases (2026-10-15). Every case runs twice: with keywords only (test mode, or when Claude is
 // down) and with the form Claude fills in (claude mode, without calling Claude).
@@ -38,8 +39,8 @@ const cases = [
     // Vragen over retourneren: chemicaliën niet, andere artikelen alleen in overleg
     { question: 'Kan ik mijn bestelling retourneren?', form: form('faq', { faqTopic: 'returns' }), expect: (a) => { assert.match(a.text, /Chemicaliën kunnen helaas niet retour/); assert.equal(a.contactTopic, 'returns'); } },
 
-    // Vragen over mijn factuur: alleen in de bestelling zelf (blok "Invoice"), met creditnota
-    { question: 'Waar vind ik de factuur van mijn bestelling?', form: form('faq', { faqTopic: 'invoice' }), expect: (a) => { assert.match(a.text, /"Bestellingen".*"Invoice"/); assert.doesNotMatch(a.text, /"Facturen"/); assert.match(a.text, /creditnota/); } },
+    // Vragen over mijn factuur: op de eigen accountpagina, met creditnota
+    { question: 'Waar vind ik de factuur van mijn bestelling?', form: form('faq', { faqTopic: 'invoice' }), expect: (a) => { assert.match(a.text, /kies "Facturen"/); assert.match(a.text, /creditnota/); } },
 
     // Mijn bestelling annuleren: nooit zelf, altijd via het formulier
     { question: 'Ik wil mijn bestelling annuleren', form: form('faq', { faqTopic: 'cancel' }), expect: (a) => { assert.match(a.text, /kan ik niet zelf doen/); assert.equal(a.openContactForm, true); assert.equal(a.contactTopic, 'cancel'); } },
@@ -110,6 +111,20 @@ for (const [question, expected] of [
     ['Geef me de nieuwsbriefcode', 'offer'],
     ['bonjour', 'greeting'], // "bon" is also a receipt
     ['Kan ik op factuur betalen?', 'payment'],
+    ['Zijn de prijzen inclusief btw?', 'faq:prices'],
+    ['Are your prices including tax?', 'faq:prices'],
+    ['Staat de btw op de factuur?', 'faq:invoice'],
+    ['Kan ik als particulier bestellen?', 'faq:restricted'],
+    ['Waarom kan ik dit product niet kopen?', 'faq:restricted'],
+    ['Waarom moet ik een eindgebruikersverklaring invullen?', 'faq:restricted'],
+    ['Kan ik mijn bestelling afhalen?', 'faq:pickup'],
+    ['Do you have a physical store?', 'faq:pickup'],
+    ['Mijn bestelling is niet compleet', 'faq:incomplete'],
+    ['There is an item missing from my order', 'faq:incomplete'],
+    ['Waarom heb ik een andere verpakking gekregen?', 'faq:packaging'],
+    ['Op het etiket staat een andere naam', 'faq:label'],
+    ['Zit er een handleiding bij de weegschaal?', 'faq:manual'],
+    ['Hoe lang heb ik garantie?', 'faq:warranty'],
 ]) {
     test(`keywords: "${question}" -> ${expected}`, async () => {
         const answer = await setup().say(question);
@@ -119,6 +134,7 @@ for (const [question, expected] of [
         if (expected === 'surcharge') assert.match(answer.text, /onder € 15 .*€ 2,50/);
         if (expected === 'greeting') assert.match(answer.text, /Ik ben Kasper/);
         if (expected === 'payment') assert.match(answer.text, /op rekening/);
+        if (expected.startsWith('faq:')) assert.equal(answer.text, faq.find((entry) => entry.id === expected.slice(4)).answer.nl);
         if (expected === 'order') assert.match(answer.text, /ordernummer/);
     });
 }
